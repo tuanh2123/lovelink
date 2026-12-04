@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tỏ tình</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffe5ec, #ffc2d1);
+      padding: 20px;
+    }
+    .card {
+      background: #fff;
+      max-width: 440px;
+      width: 100%;
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(255, 77, 109, 0.18);
+    }
+    h1 { color: #c9184a; font-size: 1.6rem; margin-bottom: 12px; }
+    p { color: #444; line-height: 1.6; margin-bottom: 24px; white-space: pre-line; }
+    .actions { display: flex; gap: 12px; justify-content: center; position: relative; min-height: 46px; }
+    button {
+      border: none;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    #btn-yes { background: #ff4d6d; color: #fff; }
+    #btn-no { background: #e9ecef; color: #495057; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="tpl-title">Gửi người đặc biệt ❤️</h1>
+    <p id="tpl-message">Làm người yêu mình nhé?</p>
+    <div class="actions">
+      <button id="btn-yes">Đồng ý 💖</button>
+      <button id="btn-no">Để suy nghĩ...</button>
+    </div>
+  </div>
+
+  <script>
+    function applyData(data) {
+      if (!data) return;
+      if (data.title) document.getElementById("tpl-title").textContent = data.title;
+      if (data.message) document.getElementById("tpl-message").textContent = data.message;
+    }
+
+    // Nhận dữ liệu từ pl/default-pl.html gửi sang
+    window.addEventListener("message", (event) => {
+      if (event.data?.type === "LOVELINK_DATA") {
+        applyData(event.data.payload);
+      }
+    });
+
+    const btnNo = document.getElementById("btn-no");
+    btnNo.addEventListener("mouseover", () => {
+      const x = Math.random() * 140 - 70;
+      const y = Math.random() * 80 - 40;
+      btnNo.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    document.getElementById("btn-yes").addEventListener("click", () => {
+      document.getElementById("tpl-message").textContent = "Cảm ơn vì đã đồng ý! Từ hôm nay mình chính thức bên nhau nhé 🥰";
+      document.querySelector(".actions").style.display = "none";
+    });
+  </script>
+</body>
+</html>

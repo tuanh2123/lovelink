@@ -21,24 +21,24 @@
     <section class="card">
       <h1>Tạo liên kết PL & AD</h1>
       <p class="muted">
-        Đường dẫn <strong>PL</strong> và <strong>AD</strong> không trùng tên nhau nhưng kết nối chung qua <code>linkId</code> để đồng bộ phản hồi và lời nhắn.
+        Tạo liên kết <strong>PL</strong> và <strong>AD</strong> đồng bộ qua <code>linkId</code> và xuất file HTML đẹp lên GitHub qua <code>github_token</code> trên Firebase Remote Config.
       </p>
 
       <form id="create-form" class="stack">
         <label>
-          <span>Tên đường dẫn người nhận (ví dụ: <code>totinh</code> để ra <code>/pl/totinh</code>)</span>
+          <span>Tên đường dẫn người nhận (ví dụ: <code>totinh</code>)</span>
           <input type="text" id="pl-slug-input" placeholder="Để trống nếu muốn tự sinh mã ngẫu nhiên" />
         </label>
 
         <label>
-          <span>Chọn mẫu trong thư mục <code>mau/</code></span>
+          <span>Chọn mẫu giao diện</span>
           <select id="template-select">
-            <option value="to-tinh">Tỏ tình (mau/to-tinh.html)</option>
-            <option value="yeu">Tình yêu (mau/yeu.html)</option>
-            <option value="le">Ngày lễ (mau/le.html)</option>
-            <option value="8-3">8-3 (mau/8-3.html)</option>
-            <option value="20-11">20-11 (mau/20-11.html)</option>
-            <option value="19-11">19-11 (mau/19-11.html)</option>
+            <option value="to-tinh">Tỏ tình</option>
+            <option value="yeu">Tình yêu</option>
+            <option value="le">Ngày lễ</option>
+            <option value="8-3">8-3</option>
+            <option value="20-11">20-11</option>
+            <option value="19-11">19-11</option>
           </select>
         </label>
 
@@ -53,8 +53,8 @@
         </label>
 
         <label class="muted" style="flex-direction:row;align-items:center;gap:8px;font-weight:500;">
-          <input type="checkbox" id="sync-github-check" style="width:auto;" />
-          <span>Đồng thời tạo file lên GitHub (lấy <code>github_token</code> từ Firebase Remote Config)</span>
+          <input type="checkbox" id="sync-github-check" checked style="width:auto;" />
+          <span>Tạo file HTML giao diện đẹp lên GitHub</span>
         </label>
 
         <button type="submit" class="btn primary">Tạo liên kết PL & AD</button>
@@ -67,7 +67,198 @@
   <script type="module">
     import { db, getSystemConfig, randomCode, sanitizeSlug, escapeHtml } from "./js/firebase-config.js";
     import { createOrUpdateGithubFile } from "./js/github-api.js";
+    import { getTemplateById } from "./js/templates.js";
     import { ref, get, set } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    const THEMES = {
+      "to-tinh": { bg: "linear-gradient(135deg, #ffe4e6, #fbcfe8)", accent: "#e11d48", dark: "#be123c", isConfession: true },
+      "yeu":     { bg: "linear-gradient(135deg, #fdf2f8, #fce7f3)", accent: "#db2777", dark: "#be185d", isConfession: false },
+      "le":      { bg: "linear-gradient(135deg, #fff7ed, #ffedd5)", accent: "#ea580c", dark: "#c2410c", isConfession: false },
+      "8-3":     { bg: "linear-gradient(135deg, #fdf4ff, #fae8ff)", accent: "#c026d3", dark: "#a21caf", isConfession: false },
+      "20-11":   { bg: "linear-gradient(135deg, #f0fdf4, #dcfce7)", accent: "#15803d", dark: "#166534", isConfession: false },
+      "19-11":   { bg: "linear-gradient(135deg, #eff6ff, #dbeafe)", accent: "#1d4ed8", dark: "#1e40af", isConfession: false }
+    };
+
+    function buildStyledPage({ title, message, linkId, templateId }) {
+      const theme = THEMES[templateId] || THEMES["to-tinh"];
+      const safeTitle = escapeHtml(title);
+      const safeMessage = escapeHtml(message);
+      const safeLinkId = escapeHtml(linkId);
+      const safeTplName = escapeHtml(getTemplateById(templateId).name);
+
+      const confessionButtons = theme.isConfession
+        ? `<div class="actions">
+             <button type="button" id="btn-yes" class="btn-yes">Đồng ý</button>
+             <button type="button" id="btn-no" class="btn-no">Không đồng ý</button>
+           </div>`
+        : "";
+
+      const confessionScript = theme.isConfession
+        ? `async function sendChoice(choice, choiceText) {
+             await update(ref(db, "rooms/${safeLinkId}"), {
+               choice,
+               choiceText,
+               updatedAt: Date.now()
+             });
+             statusEl.textContent = "Đã gửi phản hồi: " + choiceText;
+           }
+           document.getElementById("btn-yes").addEventListener("click", () => sendChoice("accepted", "Đồng ý"));
+           document.getElementById("btn-no").addEventListener("click", () => sendChoice("declined", "Không đồng ý"));`
+        : "";
+
+      return `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeTitle}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: ${theme.bg};
+      color: #1f2937;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 24px;
+      padding: 32px 26px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+      background: ${theme.accent};
+      margin-bottom: 14px;
+      letter-spacing: 0.02em;
+    }
+    h1 {
+      color: ${theme.dark};
+      font-size: 1.65rem;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+    .msg {
+      color: #374151;
+      font-size: 1.02rem;
+      line-height: 1.65;
+      white-space: pre-line;
+      margin-bottom: 24px;
+      background: #f9fafb;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid #f1f5f9;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-yes { background: ${theme.accent}; color: #fff; }
+    .btn-no { background: #e5e7eb; color: #1f2937; }
+    .btn-send { background: #111827; color: #fff; }
+    .reply-form {
+      display: flex;
+      gap: 8px;
+    }
+    input {
+      flex: 1;
+      padding: 11px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus {
+      border-color: ${theme.accent};
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+    }
+    .status {
+      margin-top: 14px;
+      min-height: 22px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: ${theme.dark};
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">${safeTplName}</span>
+    <h1>${safeTitle}</h1>
+    <p class="msg">${safeMessage}</p>
+
+    ${confessionButtons}
+
+    <form id="reply-form" class="reply-form">
+      <input type="text" id="reply-input" placeholder="Gửi lại lời chúc hoặc lời nhắn..." required />
+      <button type="submit" class="btn-send">Gửi</button>
+    </form>
+
+    <p id="status" class="status"></p>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getDatabase, ref, update, push, set } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyAHFlSyZKhlDZtMJqEAOC1LZ5GzUpOUY5I",
+      authDomain: "proxy-b73b2.firebaseapp.com",
+      databaseURL: "https://proxy-b73b2-default-rtdb.firebaseio.com",
+      projectId: "proxy-b73b2",
+      storageBucket: "proxy-b73b2.firebasestorage.app",
+      messagingSenderId: "205093010784",
+      appId: "1:205093010784:web:3233475c6f0192bfd1b205",
+      measurementId: "G-JL8ZF1CHRX"
+    });
+    const db = getDatabase(app);
+    const statusEl = document.getElementById("status");
+
+    ${confessionScript}
+
+    document.getElementById("reply-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("reply-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      await set(push(ref(db, "rooms/${safeLinkId}/replies")), {
+        from: "pl",
+        text,
+        createdAt: Date.now()
+      });
+      input.value = "";
+      statusEl.textContent = "Đã gửi lời nhắn thành công!";
+    });
+  </script>
+</body>
+</html>`;
+    }
 
     const cfg = await getSystemConfig();
     document.getElementById("brand-name").textContent = cfg.siteName;
@@ -84,80 +275,79 @@
     document.getElementById("create-form").addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      let plSlug = sanitizeSlug(document.getElementById("pl-slug-input").value) || randomCode(14);
-      let adSlug = randomCode(20);
-      while (adSlug === plSlug) adSlug = randomCode(20);
+      const submitBtn = e.target.querySelector("button[type='submit']");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Đang xử lý...";
 
-      const existsSnap = await get(ref(db, `links/${plSlug}`));
-      if (existsSnap.exists()) {
-        plSlug = `${plSlug}-${randomCode(4).toLowerCase()}`;
-      }
-
-      const linkId = `rm_${randomCode(18)}`;
-      const templateId = document.getElementById("template-select").value;
-      const title = document.getElementById("title-input").value.trim();
-      const message = document.getElementById("message-input").value.trim();
-      const syncGithub = document.getElementById("sync-github-check").checked;
-      const now = Date.now();
-
-      await set(ref(db, `links/${plSlug}`), {
-        linkId,
-        plSlug,
-        templateId,
-        title,
-        message,
-        createdAt: now
-      });
-
-      await set(ref(db, `admins/${adSlug}`), {
-        linkId,
-        plSlug,
-        adSlug,
-        createdAt: now
-      });
-
-      await set(ref(db, `rooms/${linkId}`), {
-        choice: null,
-        choiceText: "Chưa phản hồi",
-        updatedAt: now
-      });
-
-      const origin = window.location.origin;
       const box = document.getElementById("result-box");
       box.classList.remove("hidden");
-      box.innerHTML = `
-        <h2>Đã tạo liên kết thành công</h2>
-        <p><strong>Link người nhận (PL):</strong> <a href="/pl/${escapeHtml(plSlug)}" target="_blank">${escapeHtml(origin)}/pl/${escapeHtml(plSlug)}</a></p>
-        <p><strong>Link quản trị (AD):</strong> <a href="/ad/${escapeHtml(adSlug)}" target="_blank">${escapeHtml(origin)}/ad/${escapeHtml(adSlug)}</a></p>
-        <p class="muted">Phòng đồng bộ: <code>${escapeHtml(linkId)}</code></p>
-      `;
+      box.innerHTML = `<p class="muted">Đang lưu dữ liệu và tạo file trên GitHub...</p>`;
 
-      if (syncGithub) {
-        try {
-          const generatedHtml = `<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(title)}</title>
-</head>
-<body>
-  <h1>${escapeHtml(title)}</h1>
-  <p>${escapeHtml(message)}</p>
-  <p>Room: ${escapeHtml(linkId)}</p>
-</body>
-</html>`;
+      try {
+        let plSlug = sanitizeSlug(document.getElementById("pl-slug-input").value) || randomCode(14);
+        let adSlug = randomCode(20);
+        while (adSlug === plSlug) adSlug = randomCode(20);
 
+        const existsSnap = await get(ref(db, `links/${plSlug}`));
+        if (existsSnap.exists()) {
+          plSlug = `${plSlug}-${randomCode(4).toLowerCase()}`;
+        }
+
+        const linkId = `rm_${randomCode(18)}`;
+        const templateId = document.getElementById("template-select").value;
+        const title = document.getElementById("title-input").value.trim();
+        const message = document.getElementById("message-input").value.trim();
+        const syncGithub = document.getElementById("sync-github-check").checked;
+        const now = Date.now();
+
+        await set(ref(db, `links/${plSlug}`), {
+          linkId,
+          plSlug,
+          templateId,
+          title,
+          message,
+          createdAt: now
+        });
+
+        await set(ref(db, `admins/${adSlug}`), {
+          linkId,
+          plSlug,
+          adSlug,
+          createdAt: now
+        });
+
+        await set(ref(db, `rooms/${linkId}`), {
+          choice: null,
+          choiceText: "Chưa phản hồi",
+          updatedAt: now
+        });
+
+        const origin = window.location.origin;
+        let githubStatusHtml = "";
+
+        if (syncGithub) {
+          const styledHtml = buildStyledPage({ title, message, linkId, templateId });
           await createOrUpdateGithubFile({
             filePath: `pl/${plSlug}.html`,
-            content: generatedHtml,
-            message: `Create pl/${plSlug}.html`
+            content: styledHtml,
+            message: `Create styled pl/${plSlug}.html`
           });
-
-          box.innerHTML += `<p class="status-msg">Đã tạo file pl/${escapeHtml(plSlug)}.html trên GitHub.</p>`;
-        } catch (ghErr) {
-          box.innerHTML += `<p class="status-msg">Lỗi tạo file trên GitHub: ${escapeHtml(ghErr.message)}</p>`;
+          githubStatusHtml = `<p class="status-msg">Đã tạo file <code>pl/${escapeHtml(plSlug)}.html</code> với giao diện đầy đủ trên GitHub.</p>`;
         }
+
+        box.innerHTML = `
+          <h2>Đã tạo liên kết thành công</h2>
+          <p><strong>Link người nhận (PL):</strong> <a href="/pl/${escapeHtml(plSlug)}" target="_blank">${escapeHtml(origin)}/pl/${escapeHtml(plSlug)}</a></p>
+          <p><strong>Link quản trị (AD):</strong> <a href="/ad/${escapeHtml(adSlug)}" target="_blank">${escapeHtml(origin)}/ad/${escapeHtml(adSlug)}</a></p>
+          <p class="muted">Phòng đồng bộ: <code>${escapeHtml(linkId)}</code></p>
+          ${githubStatusHtml}
+        `;
+      } catch (err) {
+        console.error(err);
+        box.innerHTML = `<p class="status-msg">Lỗi: ${escapeHtml(err.message || "Không thể xử lý")}</p>`;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Tạo liên kết PL & AD";
       }
     });
   </script>

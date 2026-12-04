@@ -3,60 +3,127 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LoveLink</title>
+  <title>LoveLink - Trang chủ</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div id="app">Đang tải cấu hình...</div>
+  <header class="topbar">
+    <a class="brand" href="index.html" id="brand-name">LoveLink</a>
+    <nav class="nav">
+      <a href="index.html" class="active">Trang chủ</a>
+      <a href="mau.html">Mẫu giao diện</a>
+      <a href="setting.html">Cài đặt</a>
+      <a href="lienhe.html">Liên hệ</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>Tạo liên kết PL & AD</h1>
+      <p class="muted">
+        Mã <strong>PL</strong> và mã <strong>AD</strong> không trùng nhau, nhưng kết nối chung qua <code>linkId</code>. Tên thật chỉ lưu trên Firebase.
+      </p>
+
+      <form id="create-form" class="stack">
+        <label>
+          <span>Tên đường dẫn người nhận (ví dụ: <code>totinh</code> để ra <code>/pl/totinh</code>)</span>
+          <input type="text" id="pl-slug-input" placeholder="Để trống nếu muốn tự tạo mã ngẫu nhiên" />
+        </label>
+
+        <label>
+          <span>Chọn mẫu trong thư mục <code>mau/</code></span>
+          <select id="template-select">
+            <option value="to-tinh">Tỏ tình (mau/to-tinh.html)</option>
+            <option value="yeu">Tình yêu (mau/yeu.html)</option>
+            <option value="le">Ngày lễ (mau/le.html)</option>
+            <option value="8-3">8-3 (mau/8-3.html)</option>
+            <option value="20-11">20-11 (mau/20-11.html)</option>
+            <option value="19-11">19-11 (mau/19-11.html)</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Tiêu đề</span>
+          <input type="text" id="title-input" placeholder="Ví dụ: Gửi cậu..." required />
+        </label>
+
+        <label>
+          <span>Lời nhắn</span>
+          <textarea id="message-input" rows="4" placeholder="Nhập nội dung lời chúc hoặc lời tỏ tình..." required></textarea>
+        </label>
+
+        <button type="submit" class="btn primary">Tạo liên kết</button>
+      </form>
+
+      <div id="result-box" class="result-box hidden"></div>
+    </section>
+  </main>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-analytics.js";
-    import {
-      getRemoteConfig,
-      fetchAndActivate,
-      getString,
-      getBoolean,
-      getNumber
-    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-remote-config.js";
+    import { db, getSystemConfig, randomCode, sanitizeSlug, escapeHtml } from "./js/firebase-config.js";
+    import { ref, get, set } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAHFlSyZKhlDZtMJqEAOC1LZ5GzUpOUY5I",
-      authDomain: "proxy-b73b2.firebaseapp.com",
-      databaseURL: "https://proxy-b73b2-default-rtdb.firebaseio.com",
-      projectId: "proxy-b73b2",
-      storageBucket: "proxy-b73b2.firebasestorage.app",
-      messagingSenderId: "205093010784",
-      appId: "1:205093010784:web:3233475c6f0192bfd1b205",
-      measurementId: "G-JL8ZF1CHRX"
-    };
+    const cfg = await getSystemConfig();
+    document.getElementById("brand-name").textContent = cfg.siteName;
+    document.title = `${cfg.siteName} - Trang chủ`;
 
-    const app = initializeApp(firebaseConfig);
-    const analytics = getAnalytics(app);
-    const remoteConfig = getRemoteConfig(app);
-
-    // Thời gian tối thiểu giữa 2 lần tải cấu hình (10000ms = 10s khi test; lên thật nên đặt 3600000 = 1h)
-    remoteConfig.settings.minimumFetchIntervalMillis = 10000;
-
-    // Giá trị dự phòng nếu mất mạng hoặc chưa tạo khóa trên Remote Config
-    remoteConfig.defaultConfig = {
-      api_base_url: "Giá trị mặc định"
-    };
-
-    async function initConfig() {
-      try {
-        await fetchAndActivate(remoteConfig);
-      } catch (err) {
-        console.warn("Lỗi fetch Remote Config, dùng mặc định:", err);
+    const presetTpl = new URLSearchParams(window.location.search).get("template");
+    if (presetTpl) {
+      const selectEl = document.getElementById("template-select");
+      if ([...selectEl.options].some((o) => o.value === presetTpl)) {
+        selectEl.value = presetTpl;
       }
-
-      // Đổi "ten_tham_so_1" thành đúng tên tham số bạn đã xuất bản trên Firebase Console
-      const valString = getString(remoteConfig, "api_base_url");
-
-      console.log("Remote Config:", valString);
-      document.getElementById("app").textContent = valString;
     }
 
-    initConfig();
+    document.getElementById("create-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      let plSlug = sanitizeSlug(document.getElementById("pl-slug-input").value) || randomCode(14);
+      let adSlug = randomCode(20);
+      while (adSlug === plSlug) adSlug = randomCode(20);
+
+      const existsSnap = await get(ref(db, `links/${plSlug}`));
+      if (existsSnap.exists()) {
+        plSlug = `${plSlug}-${randomCode(4).toLowerCase()}`;
+      }
+
+      const linkId = `rm_${randomCode(18)}`;
+      const templateId = document.getElementById("template-select").value;
+      const title = document.getElementById("title-input").value.trim();
+      const message = document.getElementById("message-input").value.trim();
+      const now = Date.now();
+
+      await set(ref(db, `links/${plSlug}`), {
+        linkId,
+        plSlug,
+        templateId,
+        title,
+        message,
+        createdAt: now
+      });
+
+      await set(ref(db, `admins/${adSlug}`), {
+        linkId,
+        plSlug,
+        adSlug,
+        createdAt: now
+      });
+
+      await set(ref(db, `rooms/${linkId}`), {
+        choice: null,
+        updatedAt: now
+      });
+
+      const origin = window.location.origin;
+      const box = document.getElementById("result-box");
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <h2>Đã tạo liên kết thành công</h2>
+        <p><strong>Link người nhận (PL):</strong> <a href="/pl/${escapeHtml(plSlug)}" target="_blank">${escapeHtml(origin)}/pl/${escapeHtml(plSlug)}</a></p>
+        <p><strong>Link quản trị (AD):</strong> <a href="/ad/${escapeHtml(adSlug)}" target="_blank">${escapeHtml(origin)}/ad/${escapeHtml(adSlug)}</a></p>
+        <p class="muted">Phòng kết nối: <code>${escapeHtml(linkId)}</code></p>
+      `;
+    });
   </script>
 </body>
 </html>

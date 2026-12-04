@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản trị phản hồi - LoveLink</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">LoveLink</a>
+    <nav class="nav">
+      <a href="../index.html">Trang chủ</a>
+      <a href="../mau.html">Mẫu giao diện</a>
+      <a href="../setting.html">Cài đặt</a>
+      <a href="../lienhe.html">Liên hệ</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>Theo dõi phản hồi & lời nhắn</h1>
+      <p id="meta-info" class="muted">Đang kết nối dữ liệu...</p>
+
+      <div class="card">
+        <strong>Trạng thái phản hồi từ PL:</strong>
+        <p id="choice-display" class="highlight">Chưa phản hồi</p>
+      </div>
+
+      <div>
+        <h2>Lời chúc / lời nhắn từ hai phía</h2>
+        <div id="messages-list" class="messages-box">Chưa có lời nhắn nào.</div>
+
+        <form id="reply-form" class="row-form">
+          <input type="text" id="reply-input" placeholder="Gửi lại lời chúc hoặc lời nhắn..." required />
+          <button type="submit" class="btn primary">Gửi</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { db, getRouteSlug, escapeHtml } from "../js/firebase-config.js";
+    import { ref, get, onValue, push, set } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    const adSlug = getRouteSlug();
+    const metaEl = document.getElementById("meta-info");
+    const choiceEl = document.getElementById("choice-display");
+    const listEl = document.getElementById("messages-list");
+
+    if (!adSlug) {
+      metaEl.textContent = "Thiếu mã quản trị trên đường dẫn /ad/<ma-ad>.";
+    } else {
+      const adminSnap = await get(ref(db, `admins/${adSlug}`));
+      if (!adminSnap.exists()) {
+        metaEl.textContent = "Không tìm thấy liên kết quản trị này.";
+      } else {
+        const { linkId, plSlug } = adminSnap.val();
+        metaEl.innerHTML = `Phòng chung: <code>${escapeHtml(linkId)}</code> · Trang người nhận: <a href="/pl/${escapeHtml(plSlug)}" target="_blank">/pl/${escapeHtml(plSlug)}</a>`;
+
+        onValue(ref(db, `rooms/${linkId}`), (snap) => {
+          const room = snap.val() || {};
+          if (room.choice === "accepted") {
+            choiceEl.textContent = "Đã bấm Đồng ý";
+          } else if (room.choice === "declined") {
+            choiceEl.textContent = "Đã bấm Không đồng ý";
+          } else {
+            choiceEl.textContent = room.choiceText || "Chưa phản hồi";
+          }
+
+          const replies = room.replies ? Object.values(room.replies) : [];
+          if (!replies.length) {
+            listEl.innerHTML = `<p class="muted">Chưa có lời nhắn nào.</p>`;
+          } else {
+            listEl.innerHTML = replies
+              .map((r) => {
+                const who = r.from === "ad" ? "Bạn (AD)" : "Người kia (PL)";
+                const time = r.createdAt ? new Date(r.createdAt).toLocaleString("vi-VN") : "";
+                return `<div class="msg-item"><strong>${escapeHtml(who)}:</strong> ${escapeHtml(r.text || "")} <small class="muted">(${escapeHtml(time)})</small></div>`;
+              })
+              .join("");
+          }
+        });
+
+        document.getElementById("reply-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const input = document.getElementById("reply-input");
+          const text = input.value.trim();
+          if (!text) return;
+
+          await set(push(ref(db, `rooms/${linkId}/replies`)), {
+            from: "ad",
+            text,
+            createdAt: Date.now()
+          });
+          input.value = "";
+        });
+      }
+    }
+  </script>
+</body>
+</html>

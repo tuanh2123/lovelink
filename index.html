@@ -52,6 +52,11 @@
           <textarea id="message-input" rows="4" placeholder="Nhập nội dung lời chúc hoặc lời tỏ tình..." required></textarea>
         </label>
 
+        <label class="muted" style="flex-direction:row;align-items:center;gap:8px;font-weight:500;">
+          <input type="checkbox" id="sync-github-check" style="width:auto;" />
+          <span>Đồng thời tạo file lên GitHub (lấy <code>github_token</code> từ Firebase Remote Config)</span>
+        </label>
+
         <button type="submit" class="btn primary">Tạo liên kết PL & AD</button>
       </form>
 
@@ -61,6 +66,7 @@
 
   <script type="module">
     import { db, getSystemConfig, randomCode, sanitizeSlug, escapeHtml } from "./js/firebase-config.js";
+    import { createOrUpdateGithubFile } from "./js/github-api.js";
     import { ref, get, set } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
 
     const cfg = await getSystemConfig();
@@ -91,6 +97,7 @@
       const templateId = document.getElementById("template-select").value;
       const title = document.getElementById("title-input").value.trim();
       const message = document.getElementById("message-input").value.trim();
+      const syncGithub = document.getElementById("sync-github-check").checked;
       const now = Date.now();
 
       await set(ref(db, `links/${plSlug}`), {
@@ -124,6 +131,34 @@
         <p><strong>Link quản trị (AD):</strong> <a href="/ad/${escapeHtml(adSlug)}" target="_blank">${escapeHtml(origin)}/ad/${escapeHtml(adSlug)}</a></p>
         <p class="muted">Phòng đồng bộ: <code>${escapeHtml(linkId)}</code></p>
       `;
+
+      if (syncGithub) {
+        try {
+          const generatedHtml = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(title)}</title>
+</head>
+<body>
+  <h1>${escapeHtml(title)}</h1>
+  <p>${escapeHtml(message)}</p>
+  <p>Room: ${escapeHtml(linkId)}</p>
+</body>
+</html>`;
+
+          await createOrUpdateGithubFile({
+            filePath: `pl/${plSlug}.html`,
+            content: generatedHtml,
+            message: `Create pl/${plSlug}.html`
+          });
+
+          box.innerHTML += `<p class="status-msg">Đã tạo file pl/${escapeHtml(plSlug)}.html trên GitHub.</p>`;
+        } catch (ghErr) {
+          box.innerHTML += `<p class="status-msg">Lỗi tạo file trên GitHub: ${escapeHtml(ghErr.message)}</p>`;
+        }
+      }
     });
   </script>
 </body>

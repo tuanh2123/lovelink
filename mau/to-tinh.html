@@ -11,67 +11,107 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, #ffe5ec, #ffc2d1);
       padding: 20px;
+      background: linear-gradient(135deg, #ffe4e6, #fbcfe8);
     }
     .card {
-      background: #fff;
-      max-width: 440px;
+      max-width: 460px;
       width: 100%;
+      background: #fff;
       border-radius: 20px;
-      padding: 28px 24px;
+      padding: 26px;
+      box-shadow: 0 14px 32px rgba(225, 29, 72, 0.16);
       text-align: center;
-      box-shadow: 0 12px 30px rgba(255, 77, 109, 0.18);
     }
-    h1 { color: #c9184a; font-size: 1.6rem; margin-bottom: 12px; }
-    p { color: #444; line-height: 1.6; margin-bottom: 24px; white-space: pre-line; }
-    .actions { display: flex; gap: 12px; justify-content: center; position: relative; min-height: 46px; }
-    button {
-      border: none;
-      padding: 12px 22px;
-      border-radius: 999px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 1rem;
-    }
-    #btn-yes { background: #ff4d6d; color: #fff; }
-    #btn-no { background: #e9ecef; color: #495057; }
+    h1 { color: #be123c; font-size: 1.5rem; margin-bottom: 10px; }
+    .msg { color: #374151; white-space: pre-line; margin-bottom: 20px; }
+    .btns { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
+    button { border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 700; cursor: pointer; }
+    .yes { background: #e11d48; color: #fff; }
+    .no { background: #e5e7eb; color: #1f2937; }
+    .send { background: #7e22ce; color: #fff; }
+    .reply-row { display: flex; gap: 8px; }
+    input { flex: 1; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 10px; }
+    .status { margin-top: 12px; font-weight: 600; color: #9d174d; min-height: 22px; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1 id="tpl-title">Gửi người đặc biệt ❤️</h1>
-    <p id="tpl-message">Làm người yêu mình nhé?</p>
-    <div class="actions">
-      <button id="btn-yes">Đồng ý 💖</button>
-      <button id="btn-no">Để suy nghĩ...</button>
+    <h1 id="title">Gửi bạn</h1>
+    <p id="message" class="msg">Đang tải nội dung...</p>
+
+    <div class="btns">
+      <button type="button" id="btn-yes" class="yes">Đồng ý</button>
+      <button type="button" id="btn-no" class="no">Không đồng ý</button>
     </div>
+
+    <form id="reply-form" class="reply-row">
+      <input type="text" id="reply-input" placeholder="Gửi lại lời chúc hoặc lời nhắn..." required />
+      <button type="submit" class="send">Gửi</button>
+    </form>
+
+    <p id="status" class="status"></p>
   </div>
 
-  <script>
-    function applyData(data) {
+  <script type="module">
+    import { db, getRouteTarget } from "../js/firebase-config.js";
+    import { encryptMultiLayer } from "../js/cipher.js";
+    import { ref, get, update, push, set } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    let linkId = "";
+    const statusEl = document.getElementById("status");
+
+    function applyPayload(data) {
       if (!data) return;
-      if (data.title) document.getElementById("tpl-title").textContent = data.title;
-      if (data.message) document.getElementById("tpl-message").textContent = data.message;
+      if (data.linkId) linkId = data.linkId;
+      if (data.title) document.getElementById("title").textContent = data.title;
+      if (data.message) document.getElementById("message").textContent = data.message;
     }
 
-    // Nhận dữ liệu từ pl/default-pl.html gửi sang
     window.addEventListener("message", (event) => {
       if (event.data?.type === "LOVELINK_DATA") {
-        applyData(event.data.payload);
+        applyPayload(event.data.payload);
       }
     });
 
-    const btnNo = document.getElementById("btn-no");
-    btnNo.addEventListener("mouseover", () => {
-      const x = Math.random() * 140 - 70;
-      const y = Math.random() * 80 - 40;
-      btnNo.style.transform = `translate(${x}px, ${y}px)`;
-    });
+    const slug = getRouteTarget();
+    if (slug) {
+      const snap = await get(ref(db, `links/${slug}`));
+      if (snap.exists()) applyPayload(snap.val());
+    }
 
-    document.getElementById("btn-yes").addEventListener("click", () => {
-      document.getElementById("tpl-message").textContent = "Cảm ơn vì đã đồng ý! Từ hôm nay mình chính thức bên nhau nhé 🥰";
-      document.querySelector(".actions").style.display = "none";
+    async function sendChoice(choice, labelText) {
+      if (!linkId) {
+        statusEl.textContent = "Chưa tìm thấy phòng kết nối (linkId).";
+        return;
+      }
+      await update(ref(db, `rooms/${linkId}`), {
+        choice,
+        updatedAt: Date.now()
+      });
+      statusEl.textContent = `Đã gửi lựa chọn: ${labelText}`;
+    }
+
+    document.getElementById("btn-yes").addEventListener("click", () => sendChoice("accepted", "Đồng ý"));
+    document.getElementById("btn-no").addEventListener("click", () => sendChoice("declined", "Không đồng ý"));
+
+    document.getElementById("reply-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("reply-input");
+      const text = input.value.trim();
+      if (!text) return;
+      if (!linkId) {
+        statusEl.textContent = "Chưa tìm thấy phòng kết nối (linkId).";
+        return;
+      }
+
+      await set(push(ref(db, `rooms/${linkId}/replies`)), {
+        from: "pl",
+        cipherText: encryptMultiLayer(text),
+        createdAt: Date.now()
+      });
+      input.value = "";
+      statusEl.textContent = "Đã gửi lời nhắn lại!";
     });
   </script>
 </body>

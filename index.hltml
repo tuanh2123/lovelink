@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoveLink</title>
+</head>
+<body>
+  <div id="app">Đang tải cấu hình...</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-analytics.js";
+    import {
+      getRemoteConfig,
+      fetchAndActivate,
+      getString,
+      getBoolean,
+      getNumber
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-remote-config.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAHFlSyZKhlDZtMJqEAOC1LZ5GzUpOUY5I",
+      authDomain: "proxy-b73b2.firebaseapp.com",
+      databaseURL: "https://proxy-b73b2-default-rtdb.firebaseio.com",
+      projectId: "proxy-b73b2",
+      storageBucket: "proxy-b73b2.firebasestorage.app",
+      messagingSenderId: "205093010784",
+      appId: "1:205093010784:web:3233475c6f0192bfd1b205",
+      measurementId: "G-JL8ZF1CHRX"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const remoteConfig = getRemoteConfig(app);
+
+    // Thời gian tối thiểu giữa 2 lần tải cấu hình (10000ms = 10s khi test; lên thật nên đặt 3600000 = 1h)
+    remoteConfig.settings.minimumFetchIntervalMillis = 10000;
+
+    // Giá trị dự phòng nếu mất mạng hoặc chưa tạo khóa trên Remote Config
+    remoteConfig.defaultConfig = {
+      api_base_url: "Giá trị mặc định"
+    };
+
+    async function initConfig() {
+      try {
+        await fetchAndActivate(remoteConfig);
+      } catch (err) {
+        console.warn("Lỗi fetch Remote Config, dùng mặc định:", err);
+      }
+
+      // Đổi "ten_tham_so_1" thành đúng tên tham số bạn đã xuất bản trên Firebase Console
+      const valString = getString(remoteConfig, "api_base_url");
+
+      console.log("Remote Config:", valString);
+      document.getElementById("app").textContent = valString;
+    }
+
+    initConfig();
+  </script>
+</body>
+</html>

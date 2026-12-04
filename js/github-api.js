@@ -1,23 +1,26 @@
 import { remoteConfig } from "./firebase-config.js";
 import { fetchAndActivate, getString } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-remote-config.js";
 
-// Để sẵn username (owner), repo và branch ngay trong file
+// Để sẵn username (owner), repo và branch trong file; chỉ lấy token từ Firebase Remote Config
 const GITHUB_CONFIG = {
-  owner: "anhsung986", // Đổi thành username GitHub của bạn nếu khác
-  repo: "lovelink",    // Tên repo GitHub
-  branch: "main"       // Nhánh đích
+  owner: "anhsung986",
+  repo: "lovelink",
+  branch: "main"
 };
 
-// Tên tham số chứa token trên Firebase Remote Config
 const TOKEN_PARAM_KEY = "github_token";
 
 export async function getGithubTokenFromFirebase() {
   try {
     await fetchAndActivate(remoteConfig);
   } catch (err) {
-    console.warn("Không fetch được Remote Config mới, thử đọc giá trị hiện có:", err);
+    console.warn("Không fetch được Remote Config mới:", err);
   }
-  return getString(remoteConfig, TOKEN_PARAM_KEY).trim();
+
+  const raw = getString(remoteConfig, TOKEN_PARAM_KEY) || "";
+  return raw
+    .replace(/^GITHUB_TOKEN\s*=\s*/i, "")
+    .trim();
 }
 
 function utf8ToBase64(str) {
@@ -29,9 +32,6 @@ function utf8ToBase64(str) {
   return btoa(bin);
 }
 
-/**
- * Tạo hoặc cập nhật file trên GitHub repo cố định, chỉ lấy token từ Firebase
- */
 export async function createOrUpdateGithubFile({ filePath, content, message }) {
   const token = await getGithubTokenFromFirebase();
   if (!token) {
@@ -46,7 +46,6 @@ export async function createOrUpdateGithubFile({ filePath, content, message }) {
 
   const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${cleanPath}`;
 
-  // Kiểm tra file đã tồn tại chưa để lấy sha khi cập nhật
   let sha = "";
   const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
     headers: {
@@ -60,12 +59,12 @@ export async function createOrUpdateGithubFile({ filePath, content, message }) {
     sha = existing.sha || "";
   }
 
-  const payload = {
+  const body = {
     message: message || `Create ${cleanPath}`,
     content: utf8ToBase64(content),
     branch
   };
-  if (sha) payload.sha = sha;
+  if (sha) body.sha = sha;
 
   const putRes = await fetch(apiUrl, {
     method: "PUT",
@@ -74,7 +73,7 @@ export async function createOrUpdateGithubFile({ filePath, content, message }) {
       Accept: "application/vnd.github+json",
       "Content-Type": "application/json"
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(body)
   });
 
   const data = await putRes.json();

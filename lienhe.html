@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liên hệ - LoveLink</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" id="brand-name">LoveLink</a>
+    <nav class="nav">
+      <a href="index.html">Trang chủ</a>
+      <a href="mau.html">Mẫu giao diện</a>
+      <a href="setting.html">Cài đặt</a>
+      <a href="lienhe.html" class="active">Liên hệ</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>Liên hệ</h1>
+      <p id="contact-note" class="muted">Đang tải thông tin...</p>
+      <p><strong>Email:</strong> <span id="contact-email">...</span></p>
+
+      <form id="contact-form" class="stack">
+        <label>
+          <span>Tên của bạn</span>
+          <input type="text" id="sender-name" placeholder="Nhập tên" required />
+        </label>
+
+        <label>
+          <span>Nội dung</span>
+          <textarea id="contact-msg" rows="4" placeholder="Nhập lời nhắn..." required></textarea>
+        </label>
+
+        <button type="submit" class="btn primary">Gửi liên hệ</button>
+      </form>
+
+      <div id="contact-status" class="status-msg"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { db, getSystemConfig } from "./js/firebase-config.js";
+    import { ref, push, set } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    const cfg = await getSystemConfig();
+    document.getElementById("brand-name").textContent = cfg.siteName;
+    document.getElementById("contact-note").textContent = cfg.contactNote;
+    document.getElementById("contact-email").textContent = cfg.contactEmail;
+
+    document.getElementById("contact-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await set(push(ref(db, "contacts")), {
+        name: document.getElementById("sender-name").value.trim(),
+        message: document.getElementById("contact-msg").value.trim(),
+        createdAt: Date.now()
+      });
+      document.getElementById("contact-status").textContent = "Đã gửi liên hệ thành công!";
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>

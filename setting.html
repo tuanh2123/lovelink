@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cài đặt - LoveLink</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" id="brand-name">LoveLink</a>
+    <nav class="nav">
+      <a href="index.html">Trang chủ</a>
+      <a href="mau.html">Mẫu giao diện</a>
+      <a href="setting.html" class="active">Cài đặt</a>
+      <a href="lienhe.html">Liên hệ</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>Cài đặt liên kết</h1>
+      <p class="muted">Tra cứu hoặc cập nhật nhanh trạng thái phòng kết nối theo <code>linkId</code>.</p>
+
+      <form id="room-lookup-form" class="stack">
+        <label>
+          <span>Nhập mã phòng <code>linkId</code> (ví dụ: <code>rm_...</code>)</span>
+          <input type="text" id="lookup-link-id" placeholder="rm_..." required />
+        </label>
+        <button type="submit" class="btn primary">Kiểm tra phòng</button>
+      </form>
+
+      <div id="lookup-result" class="result-box hidden"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { db, getSystemConfig, escapeHtml } from "./js/firebase-config.js";
+    import { ref, get } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    const cfg = await getSystemConfig();
+    document.getElementById("brand-name").textContent = cfg.siteName;
+
+    document.getElementById("room-lookup-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const linkId = document.getElementById("lookup-link-id").value.trim();
+      const box = document.getElementById("lookup-result");
+      box.classList.remove("hidden");
+
+      const snap = await get(ref(db, `rooms/${linkId}`));
+      if (!snap.exists()) {
+        box.innerHTML = `<p>Không tìm thấy phòng <code>${escapeHtml(linkId)}</code>.</p>`;
+        return;
+      }
+
+      const data = snap.val();
+      const replyCount = data.replies ? Object.keys(data.replies).length : 0;
+      box.innerHTML = `
+        <p><strong>Phòng:</strong> <code>${escapeHtml(linkId)}</code></p>
+        <p><strong>Phản hồi hiện tại:</strong> ${escapeHtml(data.choiceText || data.choice || "Chưa phản hồi")}</p>
+        <p><strong>Số lời nhắn:</strong> ${replyCount}</p>
+      `;
+    });
+  </script>
+</body>
+</html>

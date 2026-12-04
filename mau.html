@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mẫu giao diện - LoveLink</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" id="brand-name">LoveLink</a>
+    <nav class="nav">
+      <a href="index.html">Trang chủ</a>
+      <a href="mau.html" class="active">Mẫu giao diện</a>
+      <a href="setting.html">Cài đặt</a>
+      <a href="lienhe.html">Liên hệ</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>Danh sách mẫu có sẵn</h1>
+      <p class="muted">Các mẫu nằm trong thư mục <code>mau/</code>: Tỏ tình, Yêu, Lễ, 8-3, 20-11 và 19-11.</p>
+      <div id="template-list" class="grid-templates"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { getSystemConfig, escapeHtml } from "./js/firebase-config.js";
+    import { TEMPLATES } from "./js/templates.js";
+
+    const cfg = await getSystemConfig();
+    document.getElementById("brand-name").textContent = cfg.siteName;
+
+    const listEl = document.getElementById("template-list");
+    listEl.innerHTML = TEMPLATES.map(
+      (tpl) => `
+        <article class="tpl-card">
+          <div>
+            <span class="tpl-badge" style="background:${escapeHtml(tpl.color)}">${escapeHtml(tpl.badge)}</span>
+            <h2>${escapeHtml(tpl.name)}</h2>
+            <p class="muted">${escapeHtml(tpl.desc)}</p>
+          </div>
+          <div class="tpl-actions">
+            <a class="btn ghost" href="${escapeHtml(tpl.file)}" target="_blank">Xem thử</a>
+            <a class="btn primary" href="index.html?template=${encodeURIComponent(tpl.id)}">Dùng mẫu này</a>
+          </div>
+        </article>
+      `
+    ).join("");
+  </script>
+</body>
+</html>

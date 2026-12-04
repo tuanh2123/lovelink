@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoveLink - Trang chủ</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" id="brand-name">LoveLink</a>
+    <nav class="nav">
+      <a href="index.html" class="active">Trang chủ</a>
+      <a href="mau.html">Mẫu giao diện</a>
+      <a href="setting.html">Cài đặt</a>
+      <a href="lienhe.html">Liên hệ</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>Tạo liên kết PL & AD</h1>
+      <p class="muted">
+        Đường dẫn <strong>PL</strong> và <strong>AD</strong> không trùng tên nhau nhưng kết nối chung qua <code>linkId</code> để đồng bộ phản hồi và lời nhắn.
+      </p>
+
+      <form id="create-form" class="stack">
+        <label>
+          <span>Tên đường dẫn người nhận (ví dụ: <code>totinh</code> để ra <code>/pl/totinh</code>)</span>
+          <input type="text" id="pl-slug-input" placeholder="Để trống nếu muốn tự sinh mã ngẫu nhiên" />
+        </label>
+
+        <label>
+          <span>Chọn mẫu trong thư mục <code>mau/</code></span>
+          <select id="template-select">
+            <option value="to-tinh">Tỏ tình (mau/to-tinh.html)</option>
+            <option value="yeu">Tình yêu (mau/yeu.html)</option>
+            <option value="le">Ngày lễ (mau/le.html)</option>
+            <option value="8-3">8-3 (mau/8-3.html)</option>
+            <option value="20-11">20-11 (mau/20-11.html)</option>
+            <option value="19-11">19-11 (mau/19-11.html)</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Tiêu đề</span>
+          <input type="text" id="title-input" placeholder="Ví dụ: Gửi cậu..." required />
+        </label>
+
+        <label>
+          <span>Lời nhắn</span>
+          <textarea id="message-input" rows="4" placeholder="Nhập nội dung lời chúc hoặc lời tỏ tình..." required></textarea>
+        </label>
+
+        <button type="submit" class="btn primary">Tạo liên kết PL & AD</button>
+      </form>
+
+      <div id="result-box" class="result-box hidden"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { db, getSystemConfig, randomCode, sanitizeSlug, escapeHtml } from "./js/firebase-config.js";
+    import { ref, get, set } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    const cfg = await getSystemConfig();
+    document.getElementById("brand-name").textContent = cfg.siteName;
+    document.title = `${cfg.siteName} - Trang chủ`;
+
+    const presetTpl = new URLSearchParams(window.location.search).get("template");
+    if (presetTpl) {
+      const selectEl = document.getElementById("template-select");
+      if ([...selectEl.options].some((o) => o.value === presetTpl)) {
+        selectEl.value = presetTpl;
+      }
+    }
+
+    document.getElementById("create-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      let plSlug = sanitizeSlug(document.getElementById("pl-slug-input").value) || randomCode(14);
+      let adSlug = randomCode(20);
+      while (adSlug === plSlug) adSlug = randomCode(20);
+
+      const existsSnap = await get(ref(db, `links/${plSlug}`));
+      if (existsSnap.exists()) {
+        plSlug = `${plSlug}-${randomCode(4).toLowerCase()}`;
+      }
+
+      const linkId = `rm_${randomCode(18)}`;
+      const templateId = document.getElementById("template-select").value;
+      const title = document.getElementById("title-input").value.trim();
+      const message = document.getElementById("message-input").value.trim();
+      const now = Date.now();
+
+      await set(ref(db, `links/${plSlug}`), {
+        linkId,
+        plSlug,
+        templateId,
+        title,
+        message,
+        createdAt: now
+      });
+
+      await set(ref(db, `admins/${adSlug}`), {
+        linkId,
+        plSlug,
+        adSlug,
+        createdAt: now
+      });
+
+      await set(ref(db, `rooms/${linkId}`), {
+        choice: null,
+        choiceText: "Chưa phản hồi",
+        updatedAt: now
+      });
+
+      const origin = window.location.origin;
+      const box = document.getElementById("result-box");
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <h2>Đã tạo liên kết thành công</h2>
+        <p><strong>Link người nhận (PL):</strong> <a href="/pl/${escapeHtml(plSlug)}" target="_blank">${escapeHtml(origin)}/pl/${escapeHtml(plSlug)}</a></p>
+        <p><strong>Link quản trị (AD):</strong> <a href="/ad/${escapeHtml(adSlug)}" target="_blank">${escapeHtml(origin)}/ad/${escapeHtml(adSlug)}</a></p>
+        <p class="muted">Phòng đồng bộ: <code>${escapeHtml(linkId)}</code></p>
+      `;
+    });
+  </script>
+</body>
+</html>

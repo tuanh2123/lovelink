@@ -1,48 +1,54 @@
 export const TEMPLATES = [
   {
-    id: "yeu",
-    name: "Tình yêu & Kỷ niệm",
-    file: "/mau/yeu.html",
-    accent: "#ff4d6d",
-    desc: "Giao diện lãng mạn đếm ngày yêu, hiệu ứng tim bay nhẹ nhàng."
-  },
-  {
     id: "to-tinh",
-    name: "Tỏ tình dễ thương",
+    name: "Tỏ tình",
+    badge: "Tỏ tình",
+    color: "#e11d48",
     file: "/mau/to-tinh.html",
-    accent: "#ff758f",
-    desc: "Thiệp hỏi 'Làm người yêu anh/em nhé?' với hiệu ứng nút bấm vui nhộn."
+    desc: "Thiệp hỏi tỏ tình kèm nút Đồng ý / Không đồng ý tương tác trực tiếp."
   },
   {
-    id: "8-3",
-    name: "Quốc tế Phụ nữ 8/3",
-    file: "/mau/8-3.html",
-    accent: "#e83e8c",
-    desc: "Thiệp hoa và lời chúc ngọt ngào dành tặng mẹ, cô giáo, người thương."
-  },
-  {
-    id: "20-11",
-    name: "Ngày Nhà giáo 20/11",
-    file: "/mau/20-11.html",
-    accent: "#2b9348",
-    desc: "Thiệp tri ân thầy cô trang trọng, ấm áp."
-  },
-  {
-    id: "19-11",
-    name: "Quốc tế Nam giới 19/11",
-    file: "/mau/19-11.html",
-    accent: "#1d3557",
-    desc: "Phong cách hiện đại, mạnh mẽ gửi lời chúc tới phái mạnh."
+    id: "yeu",
+    name: "Tình yêu",
+    badge: "Yêu",
+    color: "#db2777",
+    file: "/mau/yeu.html",
+    desc: "Giao diện lãng mạn gửi lời yêu thương và kỷ niệm."
   },
   {
     id: "le",
-    name: "Ngày lễ & Sự kiện",
+    name: "Ngày lễ",
+    badge: "Lễ",
+    color: "#ea580c",
     file: "/mau/le.html",
-    accent: "#f77f00",
-    desc: "Giao diện rực rỡ dùng cho dịp lễ, Tết, sinh nhật, chúc mừng."
+    desc: "Mẫu rực rỡ dành cho ngày lễ, kỷ niệm, sự kiện đặc biệt."
+  },
+  {
+    id: "8-3",
+    name: "Quốc tế Phụ nữ 8-3",
+    badge: "8-3",
+    color: "#c026d3",
+    file: "/mau/8-3.html",
+    desc: "Thiệp chúc mừng ấm áp dành cho ngày 8/3."
+  },
+  {
+    id: "20-11",
+    name: "Ngày Nhà giáo 20-11",
+    badge: "20-11",
+    color: "#15803d",
+    file: "/mau/20-11.html",
+    desc: "Thiệp tri ân thầy cô trang trọng, chân thành."
+  },
+  {
+    id: "19-11",
+    name: "Quốc tế Nam giới 19-11",
+    badge: "19-11",
+    color: "#1d4ed8",
+    file: "/mau/19-11.html",
+    desc: "Mẫu gọn gàng, hiện đại gửi lời chúc ngày 19/11."
   }
 ];
 
 export function getTemplateById(id) {
-  return TEMPLATES.find((t) => t.id === id) || TEMPLATES[0];
+  return TEMPLATES.find((item) => item.id === id) || TEMPLATES[0];
 }

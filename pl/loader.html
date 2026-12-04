@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoveLink</title>
+  <style>
+    html, body, iframe {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <iframe id="pl-frame" src="about:blank"></iframe>
+
+  <script type="module">
+    import { db, getRouteTarget } from "../js/firebase-config.js";
+    import { getTemplateById } from "../js/templates.js";
+    import { ref, get } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    const target = getRouteTarget();
+    const frame = document.getElementById("pl-frame");
+
+    if (!target) {
+      document.body.innerHTML = "<p style='padding:20px;font-family:sans-serif'>Thiếu đường dẫn.</p>";
+    } else {
+      const linkSnap = await get(ref(db, `links/${target}`));
+      const mapSnap = await get(ref(db, `route_map/pl/${target}`));
+
+      if (!linkSnap.exists() && !mapSnap.exists()) {
+        document.body.innerHTML = "<p style='padding:20px;font-family:sans-serif'>Không tìm thấy nội dung.</p>";
+      } else {
+        const linkData = linkSnap.exists() ? linkSnap.val() : {};
+        const mapData = mapSnap.exists() ? mapSnap.val() : {};
+
+        const finalLinkId = linkData.linkId || mapData.linkId || "";
+        const srcUrl = mapData.encodedFile
+          ? `/pl/${mapData.encodedFile}`
+          : getTemplateById(linkData.templateId).file;
+
+        frame.src = srcUrl;
+        frame.addEventListener("load", () => {
+          frame.contentWindow.postMessage(
+            {
+              type: "LOVELINK_DATA",
+              payload: {
+                ...linkData,
+                linkId: finalLinkId
+              }
+            },
+            window.location.origin
+          );
+          frame.contentWindow.postMessage(
+            {
+              type: "RENDER_ENCRYPTED",
+              linkId: finalLinkId
+            },
+            window.location.origin
+          );
+        });
+      }
+    }
+  </script>
+</body>
+  </html>
+  

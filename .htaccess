@@ -1,0 +1,14 @@
+RewriteEngine On
+
+# Route động /pl/<tên-thật> -> pl/loader.html (tên thật tra trên Firebase)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^pl/([a-zA-Z0-9_-]+)/?$ pl/loader.html?target=$1 [L,QSA]
+
+# Route động /ad/<mã-ad> -> ad/loader.html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ad/([a-zA-Z0-9_-]+)/?$ ad/loader.html?target=$1 [L,QSA]
+
+# Ẩn đuôi .html cho các trang ở thư mục gốc
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^([^\.]+)$ $1.html [NC,L]

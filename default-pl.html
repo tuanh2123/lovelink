@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoveLink</title>
+  <style>
+    html, body, iframe {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <iframe id="pl-frame" src="about:blank"></iframe>
+
+  <script type="module">
+    import { db, getRouteSlug } from "../js/firebase-config.js";
+    import { getTemplateById } from "../js/templates.js";
+    import { ref, get } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    const slug = getRouteSlug();
+    const frame = document.getElementById("pl-frame");
+
+    if (!slug) {
+      document.body.innerHTML = "<p style='padding:20px;font-family:sans-serif'>Thiếu đường dẫn /pl/&lt;slug&gt;.</p>";
+    } else {
+      const snap = await get(ref(db, `links/${slug}`));
+      if (!snap.exists()) {
+        document.body.innerHTML = "<p style='padding:20px;font-family:sans-serif'>Không tìm thấy liên kết này.</p>";
+      } else {
+        const data = snap.val();
+        const tpl = getTemplateById(data.templateId);
+        document.title = data.title || "LoveLink";
+        frame.src = tpl.file;
+        frame.addEventListener("load", () => {
+          frame.contentWindow.postMessage(
+            {
+              type: "LOVELINK_DATA",
+              payload: data
+            },
+            window.location.origin
+          );
+        });
+      }
+    }
+  </script>
+</body>
+</html>

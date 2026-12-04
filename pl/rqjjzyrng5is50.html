@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yêu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffe4e6,#fbcfe8);font-family:system-ui,sans-serif;color:#1f2937}
+.card{width:100%;max-width:480px;background:#ffffffed;padding:32px 25px;border-radius:24px;text-align:center;box-shadow:0 20px 45px #0f172a1f}
+.badge{display:inline-block;background:#e11d48;color:white;padding:6px 13px;border-radius:50px;font-size:13px;font-weight:bold}
+h1{color:#be123c;font-size:27px;line-height:1.3}.msg{white-space:pre-line;line-height:1.7;padding:17px;border-radius:15px;background:#f9fafb;margin-bottom:24px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}button{border:0;padding:12px 18px;border-radius:12px;font-weight:bold;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+.btn-yes{background:#e11d48;color:white}.btn-no{background:#e5e7eb;color:#1f2937}.btn-send{background:#111827;color:white}
+.reply-form{display:flex;gap:8px;margin-top:20px}input{min-width:0;flex:1;padding:12px;border:1px solid #d1d5db;border-radius:11px;outline:none}
+input:focus{border-color:#e11d48;box-shadow:0 0 0 3px rgba(225,29,72,.14)}.status{margin-top:15px;color:#be123c;font-weight:600;min-height:22px}
+@media(max-width:420px){.reply-form{flex-direction:column}}
+</style></head><body><main class="card"><span class="badge">Tỏ tình</span><h1>Yêu</h1><p class="msg">Yêu</p>
+      <div class="actions"><button type="button" id="btn-yes" class="btn-yes">Đồng ý 💗</button><button type="button" id="btn-no" class="btn-no">Không đồng ý</button></div>
+<form id="reply-form" class="reply-form"><input id="reply-input" maxlength="2000" placeholder="Gửi lời nhắn..." required><button class="btn-send" type="submit">Gửi</button></form>
+<p id="status" class="status" aria-live="polite"></p></main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import {getDatabase,ref,update,push,set} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+const ROOM_ID="rm_UG0McDgAFyZgckmn2k";const app=initializeApp({"apiKey":"AIzaSyAHFlSyZKhlDZtMJqEAOC1LZ5GzUpOUY5I","authDomain":"proxy-b73b2.firebaseapp.com","databaseURL":"https://proxy-b73b2-default-rtdb.firebaseio.com","projectId":"proxy-b73b2","storageBucket":"proxy-b73b2.firebasestorage.app","messagingSenderId":"205093010784","appId":"1:205093010784:web:3233475c6f0192bfd1b205","measurementId":"G-JL8ZF1CHRX"});const db=getDatabase(app);const statusEl=document.getElementById("status");
+
+      async function sendChoice(choice,choiceText){
+        const buttons=[document.getElementById("btn-yes"),document.getElementById("btn-no")];
+        buttons.forEach(b=>{if(b)b.disabled=true});
+        try{
+          await update(ref(db,"rooms/"+ROOM_ID),{choice,choiceText,updatedAt:Date.now()});
+          statusEl.textContent="Đã gửi phản hồi: "+choiceText;
+        }catch(error){console.error(error);statusEl.textContent="Không thể gửi phản hồi."}
+        finally{buttons.forEach(b=>{if(b)b.disabled=false})}
+      }
+      document.getElementById("btn-yes")?.addEventListener("click",()=>sendChoice("accepted","Đồng ý"));
+      document.getElementById("btn-no")?.addEventListener("click",()=>sendChoice("declined","Không đồng ý"));
+    
+document.getElementById("reply-form").addEventListener("submit",async e=>{
+e.preventDefault();const input=document.getElementById("reply-input");const message=input.value.trim();const button=e.currentTarget.querySelector("button");if(!message)return;button.disabled=true;
+try{await set(push(ref(db,"rooms/"+ROOM_ID+"/replies")),{from:"pl",text:message,createdAt:Date.now()});input.value="";statusEl.textContent="Đã gửi lời nhắn thành công!"}
+catch(error){console.error(error);statusEl.textContent="Không thể gửi lời nhắn."}finally{button.disabled=false}
+});
+</script></body></html>

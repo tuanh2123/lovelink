@@ -3,7 +3,7 @@ import { fetchAndActivate, getString } from "https://www.gstatic.com/firebasejs/
 
 // Để sẵn username (owner), repo và branch trong file; chỉ lấy token từ Firebase Remote Config
 const GITHUB_CONFIG = {
-  owner: "anhsung986",
+  owner: "tuanh2123",
   repo: "lovelink",
   branch: "main"
 };

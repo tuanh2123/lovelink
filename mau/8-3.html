@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chúc mừng 8/3 · LoveLink</title>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #fdf4ff 0%, #fae8ff 50%, #fce7f3 100%);
+      --card: rgba(255, 255, 255, 0.92);
+      --accent: #c026d3;
+      --dark: #a21caf;
+      --soft: #fdf4ff;
+      --border: #f5d0fe;
+      --ring: rgba(192, 38, 211, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--bg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #292033;
+    }
+    .card {
+      width: 100%;
+      max-width: 490px;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 26px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 44px rgba(31, 27, 36, 0.11);
+      text-align: center;
+    }
+    .top-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    h1 {
+      color: var(--dark);
+      font-size: clamp(1.35rem, 4vw, 1.7rem);
+      line-height: 1.3;
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+    .msg {
+      white-space: pre-line;
+      line-height: 1.72;
+      color: #372d42;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 18px;
+      text-align: left;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+    .btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    button {
+      border: 0;
+      border-radius: 13px;
+      padding: 11px 18px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-yes {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 20px var(--ring);
+    }
+    .btn-no {
+      background: #ece7f0;
+      color: #372d42;
+    }
+    .reply-form {
+      display: flex;
+      gap: 8px;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: #fff;
+      color: #292033;
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--ring);
+    }
+    .btn-send {
+      background: #292033;
+      color: #fff;
+      padding: 11px 16px;
+    }
+    .status {
+      margin-top: 12px;
+      min-height: 22px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+    @media (max-width: 480px) {
+      .card { padding: 22px 16px; border-radius: 22px; }
+      .reply-form { flex-direction: column; }
+      .btn-send { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" data-tpl-interactive>
+    <div class="top-icon">🌸</div>
+    <span class="badge" data-tpl-badge>🌸 Quốc tế Phụ nữ 8-3</span>
+    <h1 id="title" data-tpl-title>Chúc mừng 8/3</h1>
+    <p id="message" class="msg" data-tpl-message>Đang tải lời chúc 8/3...</p>
+
+    <form id="reply-form" class="reply-form">
+      <input type="text" id="reply-input" maxlength="2000" placeholder="Gửi lại lời chúc hoặc lời nhắn..." required />
+      <button type="submit" class="btn-send">Gửi</button>
+    </form>
+    <p id="status" class="status"></p>
+  </main>
+
+  <script type="module">
+    import { db, getRouteSlug } from "../js/firebase-config.js";
+    import { ref, get, update, push, set } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    let linkId = "";
+    const statusEl = document.getElementById("status");
+    const titleEl = document.getElementById("title");
+    const msgEl = document.getElementById("message");
+
+    function applyPayload(data) {
+      if (!data) return;
+      if (data.linkId) linkId = data.linkId;
+      if (data.title) {
+        titleEl.textContent = data.title;
+        document.title = `${data.title} · LoveLink`;
+      }
+      if (data.message) msgEl.textContent = data.message;
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.data?.type === "LOVELINK_DATA") {
+        applyPayload(event.data.payload);
+      }
+    });
+
+    const slug = getRouteSlug();
+    if (slug) {
+      try {
+        const snap = await get(ref(db, `links/${slug}`));
+        if (snap.exists()) applyPayload(snap.val());
+      } catch (err) {
+        console.warn("Không tải được dữ liệu liên kết:", err);
+      }
+    }
+
+    document.getElementById("reply-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("reply-input");
+      const text = input.value.trim();
+      if (!text) return;
+      if (!linkId) {
+        statusEl.textContent = "Chưa tìm thấy phòng kết nối.";
+        return;
+      }
+      await set(push(ref(db, `rooms/${linkId}/replies`)), {
+        from: "pl",
+        text,
+        createdAt: Date.now()
+      });
+      input.value = "";
+      statusEl.textContent = "Đã gửi lời nhắn!";
+    });
+  </script>
+</body>
+</html>

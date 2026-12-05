@@ -483,48 +483,60 @@
 
       function paint(tplId, syncColor) {
         var m = META[tplId] || META["to-tinh"];
-        sel.value = tplId;
-        var btns = cardWrap.querySelectorAll(".tpl-card");
-        for (var i = 0; i < btns.length; i++) {
-          btns[i].classList.toggle("active", btns[i].getAttribute("data-tpl") === tplId);
+        if (sel) sel.value = tplId;
+        if (cardWrap) {
+          var btns = cardWrap.querySelectorAll(".tpl-card");
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].classList.toggle("active", btns[i].getAttribute("data-tpl") === tplId);
+          }
         }
         if (syncColor && colorEl) colorEl.value = m.accent;
         var acc = (colorEl && /^#[0-9a-fA-F]{6}$/.test(colorEl.value)) ? colorEl.value : m.accent;
-        document.getElementById("preview-stage").style.background = m.bg;
+        var stage = document.getElementById("preview-stage");
+        if (stage) stage.style.background = m.bg;
         var badge = document.getElementById("preview-badge");
-        badge.style.background = acc;
-        badge.textContent = m.icon + " " + m.label;
+        if (badge) {
+          badge.style.background = acc;
+          badge.textContent = m.icon + " " + m.label;
+        }
         var pt = document.getElementById("preview-title");
-        pt.style.color = m.dark;
-        pt.textContent = (titleEl && titleEl.value.trim()) || "Gửi cậu một điều nhỏ xinh...";
+        if (pt) {
+          pt.style.color = m.dark;
+          pt.textContent = (titleEl && titleEl.value.trim()) || "Gửi cậu một điều nhỏ xinh...";
+        }
         var pm = document.getElementById("preview-message");
-        pm.textContent = (msgEl && msgEl.value.trim()) || "Lời nhắn của bạn sẽ hiển thị tại đây với khung kính mờ dịu nhẹ.";
+        if (pm) {
+          pm.textContent = (msgEl && msgEl.value.trim()) || "Lời nhắn của bạn sẽ hiển thị tại đây với khung kính mờ dịu nhẹ.";
+        }
         var py = document.getElementById("preview-yes");
         if (py) py.style.background = acc;
-        document.getElementById("preview-actions").style.display = m.conf ? "flex" : "none";
+        var pa = document.getElementById("preview-actions");
+        if (pa) pa.style.display = m.conf ? "flex" : "none";
       }
 
-      var cards = cardWrap.querySelectorAll(".tpl-card");
-      for (var i = 0; i < cards.length; i++) {
-        cards[i].addEventListener("click", function () {
-          paint(this.getAttribute("data-tpl") || "to-tinh", true);
-        });
+      if (cardWrap) {
+        var cards = cardWrap.querySelectorAll(".tpl-card");
+        for (var i = 0; i < cards.length; i++) {
+          cards[i].addEventListener("click", function () {
+            paint(this.getAttribute("data-tpl") || "to-tinh", true);
+          });
+        }
       }
-      sel.addEventListener("change", function () { paint(sel.value, true); });
-      if (colorEl) colorEl.addEventListener("input", function () { paint(sel.value, false); });
-      if (titleEl) titleEl.addEventListener("input", function () { paint(sel.value, false); });
-      if (msgEl) msgEl.addEventListener("input", function () { paint(sel.value, false); });
+      if (sel) sel.addEventListener("change", function () { paint(sel.value, true); });
+      if (colorEl) colorEl.addEventListener("input", function () { paint(sel ? sel.value : "to-tinh", false); });
+      if (titleEl) titleEl.addEventListener("input", function () { paint(sel ? sel.value : "to-tinh", false); });
+      if (msgEl) msgEl.addEventListener("input", function () { paint(sel ? sel.value : "to-tinh", false); });
 
       var presets = document.querySelectorAll(".color-preset");
       for (var j = 0; j < presets.length; j++) {
         presets[j].addEventListener("click", function () {
           if (colorEl && this.getAttribute("data-color")) colorEl.value = this.getAttribute("data-color");
-          paint(sel.value, false);
+          paint(sel ? sel.value : "to-tinh", false);
         });
       }
 
       var qTpl = new URLSearchParams(location.search).get("template");
-      paint(qTpl && META[qTpl] ? qTpl : sel.value, true);
+      paint(qTpl && META[qTpl] ? qTpl : (sel ? sel.value : "to-tinh"), true);
     })();
   </script>
 
@@ -714,88 +726,98 @@
     try {
       const cfg = await getSystemConfig();
       if (cfg?.siteName) {
-        document.getElementById("brand-name").textContent = cfg.siteName;
+        const brand = document.getElementById("brand-name");
+        if (brand) brand.textContent = cfg.siteName;
         document.title = cfg.siteName + " - Trang chủ";
       }
     } catch (e) {
       console.error(e);
     }
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (submitBtn.disabled) return;
+    if (form) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (submitBtn && submitBtn.disabled) return;
 
-      const rawSlug = document.getElementById("pl-slug-input").value.trim();
-      const templateId = document.getElementById("template-select").value;
-      const accentColor = document.getElementById("accent-color-input").value;
-      const title = document.getElementById("title-input").value.trim();
-      const message = document.getElementById("message-input").value.trim();
-      const syncGithub = document.getElementById("sync-github-check").checked;
+        const rawSlug = document.getElementById("pl-slug-input")?.value.trim() || "";
+        const templateId = document.getElementById("template-select")?.value || "to-tinh";
+        const accentColor = document.getElementById("accent-color-input")?.value || "#e11d48";
+        const title = document.getElementById("title-input")?.value.trim() || "";
+        const message = document.getElementById("message-input")?.value.trim() || "";
+        const syncGithub = Boolean(document.getElementById("sync-github-check")?.checked);
 
-      if (!title || !message) {
-        resultBox.classList.remove("hidden");
-        resultBox.textContent = "Vui lòng nhập tiêu đề và lời nhắn.";
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Đang xử lý...";
-      resultBox.classList.remove("hidden");
-      resultBox.textContent = "Đang tạo liên kết...";
-
-      try {
-        let plSlug = rawSlug ? sanitizeSlug(rawSlug) : randomCode(14).toLowerCase();
-        if (!plSlug) throw new Error("Slug không hợp lệ.");
-        while ((await get(ref(db, "links/" + plSlug))).exists()) {
-          plSlug = (rawSlug ? sanitizeSlug(rawSlug) : randomCode(14).toLowerCase();
-        if (!plSlug) throw new Error("Slug không hợp lệ.");
-        while ((await get(ref(db, "links/" + plSlug))).exists()) {
-          plSlug = (rawSlug ? sanitizeSlug(rawSlug) + "-" : "") + randomCode(5).toLowerCase();
-        }
-        let adSlug = randomCode(20);
-        while ((await get(ref(db, "admins/" + adSlug))).exists()) adSlug = randomCode(20);
-        let linkId = "rm_" + randomCode(18);
-        while ((await get(ref(db, "rooms/" + linkId))).exists()) linkId = "rm_" + randomCode(18);
-
-        const now = Date.now();
-        await update(ref(db), {
-          ["links/" + plSlug]: { linkId, plSlug, adSlug, templateId, accentColor, title, message, createdAt: now },
-          ["admins/" + adSlug]: { linkId, plSlug, adSlug, templateId, accentColor, createdAt: now },
-          ["rooms/" + linkId]: { choice: null, choiceText: "Chưa phản hồi", updatedAt: now }
-        });
-
-        const baseDir = new URL(".", window.location.href).href.replace(/\/$/, "");
-        const plUrl = `${baseDir}/pl/${encodeURIComponent(plSlug)}.html`;
-        const adUrl = `${baseDir}/ad/${encodeURIComponent(adSlug)}.html`;
-        const lines = ["✅ Firebase: Đã lưu links, admins và rooms."];
-
-        if (syncGithub) {
-          const [plHtml, adHtml] = await Promise.all([
-            buildPlHtml({ title, message, linkId, templateId, accentColor }),
-            buildAdminHtml({ templateId, adSlug, plSlug, accentColor })
-          ]);
-          const [r1, r2] = await Promise.allSettled([
-            createOrUpdateGithubFile({ filePath: `pl/${plSlug}.html`, content: plHtml, message: `Create pl/${plSlug}.html` }),
-            createOrUpdateGithubFile({ filePath: `ad/${adSlug}.html`, content: adHtml, message: `Create ad/${adSlug}.html` })
-          ]);
-          lines.push(r1.status === "fulfilled" ? `✅ GitHub PL: pl/${plSlug}.html` : `❌ GitHub PL lỗi: ${r1.reason?.message || ""}`);
-          lines.push(r2.status === "fulfilled" ? `✅ GitHub AD: ad/${adSlug}.html (mẫu mau/ad/${templateId}.html)` : `❌ GitHub AD lỗi: ${r2.reason?.message || ""}`);
+        if (!title || !message) {
+          if (resultBox) {
+            resultBox.classList.remove("hidden");
+            resultBox.textContent = "Vui lòng nhập tiêu đề và lời nhắn.";
+          }
+          return;
         }
 
-        resultBox.innerHTML = `
-          <h2>🎉 Đã tạo liên kết PL &amp; AD</h2>
-          <div class="result-item"><strong>💗 Link người nhận (PL)</strong><a href="${escapeHtml(plUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plUrl)}</a></div>
-          <div class="result-item"><strong>🔐 Link quản trị (AD)</strong><a href="${escapeHtml(adUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(adUrl)}</a></div>
-          <div class="result-item"><span class="muted">Mã phòng: ${escapeHtml(linkId)}</span></div>
-          <div class="status-list">${lines.map((x) => `<p class="status-msg">${escapeHtml(x)}</p>`).join("")}</div>
-        `;
-      } catch (err) {
-        resultBox.textContent = "Lỗi: " + (err.message || "Không thể xử lý.");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "💌 Tạo liên kết PL & AD";
-      }
-    });
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Đang xử lý...";
+        }
+        if (resultBox) {
+          resultBox.classList.remove("hidden");
+          resultBox.textContent = "Đang tạo liên kết...";
+        }
+
+        try {
+          let plSlug = rawSlug ? sanitizeSlug(rawSlug) : randomCode(14).toLowerCase();
+          if (!plSlug) throw new Error("Slug không hợp lệ.");
+          while ((await get(ref(db, "links/" + plSlug))).exists()) {
+            plSlug = (rawSlug ? sanitizeSlug(rawSlug) + "-" : "") + randomCode(5).toLowerCase();
+          }
+          let adSlug = randomCode(20);
+          while ((await get(ref(db, "admins/" + adSlug))).exists()) adSlug = randomCode(20);
+          let linkId = "rm_" + randomCode(18);
+          while ((await get(ref(db, "rooms/" + linkId))).exists()) linkId = "rm_" + randomCode(18);
+
+          const now = Date.now();
+          await update(ref(db), {
+            ["links/" + plSlug]: { linkId, plSlug, adSlug, templateId, accentColor, title, message, createdAt: now },
+            ["admins/" + adSlug]: { linkId, plSlug, adSlug, templateId, accentColor, createdAt: now },
+            ["rooms/" + linkId]: { choice: null, choiceText: "Chưa phản hồi", updatedAt: now }
+          });
+
+          const baseDir = new URL(".", window.location.href).href.replace(/\/$/, "");
+          const plUrl = `${baseDir}/pl/${encodeURIComponent(plSlug)}.html`;
+          const adUrl = `${baseDir}/ad/${encodeURIComponent(adSlug)}.html`;
+          const lines = ["✅ Firebase: Đã lưu links, admins và rooms."];
+
+          if (syncGithub) {
+            const [plHtml, adHtml] = await Promise.all([
+              buildPlHtml({ title, message, linkId, templateId, accentColor }),
+              buildAdminHtml({ templateId, adSlug, plSlug, accentColor })
+            ]);
+            const [r1, r2] = await Promise.allSettled([
+              createOrUpdateGithubFile({ filePath: `pl/${plSlug}.html`, content: plHtml, message: `Create pl/${plSlug}.html` }),
+              createOrUpdateGithubFile({ filePath: `ad/${adSlug}.html`, content: adHtml, message: `Create ad/${adSlug}.html` })
+            ]);
+            lines.push(r1.status === "fulfilled" ? `✅ GitHub PL: pl/${plSlug}.html` : `❌ GitHub PL lỗi: ${r1.reason?.message || ""}`);
+            lines.push(r2.status === "fulfilled" ? `✅ GitHub AD: ad/${adSlug}.html (mẫu mau/ad/${templateId}.html)` : `❌ GitHub AD lỗi: ${r2.reason?.message || ""}`);
+          }
+
+          if (resultBox) {
+            resultBox.innerHTML = `
+              <h2>🎉 Đã tạo liên kết PL &amp; AD</h2>
+              <div class="result-item"><strong>💗 Link người nhận (PL)</strong><a href="${escapeHtml(plUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plUrl)}</a></div>
+              <div class="result-item"><strong>🔐 Link quản trị (AD)</strong><a href="${escapeHtml(adUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(adUrl)}</a></div>
+              <div class="result-item"><span class="muted">Mã phòng: ${escapeHtml(linkId)}</span></div>
+              <div class="status-list">${lines.map((x) => `<p class="status-msg">${escapeHtml(x)}</p>`).join("")}</div>
+            `;
+          }
+        } catch (err) {
+          if (resultBox) resultBox.textContent = "Lỗi: " + (err.message || "Không thể xử lý.");
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "💌 Tạo liên kết PL & AD";
+          }
+        }
+      });
+    }
   </script>
 </body>
 </html>

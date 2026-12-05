@@ -32,6 +32,60 @@ function utf8ToBase64(str) {
   return btoa(bin);
 }
 
+async function fetchLatestFileSha(apiUrl, branch, token) {
+  const checkUrl = `${apiUrl}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`;
+  const checkRes = await fetch(checkUrl, {
+    cache: "no-store",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json"
+    }
+  });
+
+  if (!checkRes.ok) return "";
+  const existing = await checkRes.json();
+  return existing.sha || "";
+}
+
+async function putFileWithRetry(apiUrl, body, token, maxRetries = 4) {
+  let attempt = 0;
+
+  while (true) {
+    const putRes = await fetch(apiUrl, {
+      method: "PUT",
+      cache: "no-store",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+
+    const data = await putRes.json();
+    if (putRes.ok) {
+      return data;
+    }
+
+    const msg = data.message || `GitHub API lỗi (${putRes.status})`;
+    const isConflict = putRes.status === 409 || /is at .* but expected/i.test(msg);
+
+    if (!isConflict || attempt >= maxRetries) {
+      throw new Error(msg);
+    }
+
+    attempt++;
+    await new Promise((resolve) => setTimeout(resolve, 300 * attempt));
+
+    const latestSha = await fetchLatestFileSha(apiUrl, body.branch, token);
+    if (latestSha) {
+      body.sha = latestSha;
+    } else {
+      delete body.sha;
+    }
+  }
+}
+
 export async function createOrUpdateGithubFile({ filePath, content, message }) {
   const token = await getGithubTokenFromFirebase();
   if (!token) {
@@ -45,41 +99,16 @@ export async function createOrUpdateGithubFile({ filePath, content, message }) {
   }
 
   const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${cleanPath}`;
-
-  let sha = "";
-  const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github+json"
-    }
-  });
-
-  if (checkRes.ok) {
-    const existing = await checkRes.json();
-    sha = existing.sha || "";
-  }
+  const sha = await fetchLatestFileSha(apiUrl, branch, token);
 
   const body = {
     message: message || `Create ${cleanPath}`,
     content: utf8ToBase64(content),
     branch
   };
-  if (sha) body.sha = sha;
-
-  const putRes = await fetch(apiUrl, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github+json",
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(body)
-  });
-
-  const data = await putRes.json();
-  if (!putRes.ok) {
-    throw new Error(data.message || `GitHub API lỗi (${putRes.status})`);
+  if (sha) {
+    body.sha = sha;
   }
 
-  return data;
+  return putFileWithRetry(apiUrl, body, token);
 }

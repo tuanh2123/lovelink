@@ -15,16 +15,16 @@ function extractTokenValue(raw) {
     return raw.replace(/^GITHUB_TOKEN\s*=\s*/i, "").trim();
   }
   if (typeof raw === "object") {
-    const candidate = raw.token ?? raw.value ?? raw.key ?? "";
-    return String(candidate).replace(/^GITHUB_TOKEN\s*=\s*/i, "").trim();
+    const val = raw.token ?? raw.value ?? raw.key ?? "";
+    return String(val).replace(/^GITHUB_TOKEN\s*=\s*/i, "").trim();
   }
   return "";
 }
 
 export async function getGithubTokenFromFirebase(dbPath = TOKEN_DB_PATH) {
-  const snapshot = await get(ref(db, dbPath));
-  if (!snapshot.exists()) return "";
-  return extractTokenValue(snapshot.val());
+  const snap = await get(ref(db, dbPath));
+  if (!snap.exists()) return "";
+  return extractTokenValue(snap.val());
 }
 
 function utf8ToBase64(str) {
@@ -93,7 +93,7 @@ async function putFileWithRetry(apiUrl, body, token, maxRetries = 4) {
 export async function createOrUpdateGithubFile({ filePath, content, message, tokenPath = TOKEN_DB_PATH }) {
   const token = await getGithubTokenFromFirebase(tokenPath);
   if (!token) {
-    throw new Error(`Chưa lấy được token từ Realtime Database tại nhánh "${tokenPath}".`);
+    throw new Error(`Chưa lấy được token từ Realtime Database tại "${tokenPath}".`);
   }
 
   const { owner, repo, branch } = GITHUB_CONFIG;

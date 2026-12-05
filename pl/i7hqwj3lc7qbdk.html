@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ttt</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #ffe4e6, #fbcfe8);
+    }
+    .card {
+      max-width: 460px;
+      width: 100%;
+      background: #fff;
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 14px 32px rgba(225, 29, 72, 0.16);
+      text-align: center;
+    }
+    h1 { color: #be123c; font-size: 1.5rem; margin-bottom: 10px; }
+    .msg { color: #374151; white-space: pre-line; margin-bottom: 20px; }
+    .btns { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
+    button { border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 700; cursor: pointer; }
+    .yes { background: #e11d48; color: #fff; }
+    .no { background: #e5e7eb; color: #1f2937; }
+    .send { background: #7e22ce; color: #fff; }
+    .reply-row { display: flex; gap: 8px; }
+    input { flex: 1; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 10px; }
+    .status { margin-top: 12px; font-weight: 600; color: #9d174d; min-height: 22px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="title" style="color: rgb(190, 18, 60);">Ttt</h1>
+    <p id="message" class="msg">Tt</p>
+
+    <div class="btns">
+      <button type="button" id="btn-yes" class="yes">Đồng ý</button>
+      <button type="button" id="btn-no" class="no">Không đồng ý</button>
+    </div>
+
+    <form id="reply-form" class="reply-row">
+      <input type="text" id="reply-input" placeholder="Gửi lại lời chúc hoặc lời nhắn..." required="">
+      <button type="submit" class="send">Gửi</button>
+    </form>
+
+    <p id="status" class="status"></p>
+  </div>
+
+  <script type="module">
+    import { db, getRouteSlug } from "../js/firebase-config.js";
+    import { ref, get, update, push, set } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    let linkId = "";
+    const statusEl = document.getElementById("status");
+
+    function applyPayload(data) {
+      if (!data) return;
+      if (data.linkId) linkId = data.linkId;
+      if (data.title) document.getElementById("title").textContent = data.title;
+      if (data.message) document.getElementById("message").textContent = data.message;
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.data?.type === "LOVELINK_DATA") {
+        applyPayload(event.data.payload);
+      }
+    });
+
+    const slug = getRouteSlug();
+    if (slug) {
+      const snap = await get(ref(db, `links/${slug}`));
+      if (snap.exists()) applyPayload(snap.val());
+    }
+
+    async function sendChoice(choice, choiceText) {
+      if (!linkId) {
+        statusEl.textContent = "Chưa tìm thấy phòng kết nối (linkId).";
+        return;
+      }
+      await update(ref(db, `rooms/${linkId}`), {
+        choice,
+        choiceText,
+        updatedAt: Date.now()
+      });
+      statusEl.textContent = `Đã gửi: ${choiceText}`;
+    }
+
+    document.getElementById("btn-yes").addEventListener("click", () => sendChoice("accepted", "Đồng ý"));
+    document.getElementById("btn-no").addEventListener("click", () => sendChoice("declined", "Không đồng ý"));
+
+    document.getElementById("reply-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("reply-input");
+      const text = input.value.trim();
+      if (!text) return;
+      if (!linkId) {
+        statusEl.textContent = "Chưa tìm thấy phòng kết nối (linkId).";
+        return;
+      }
+
+      await set(push(ref(db, `rooms/${linkId}/replies`)), {
+        from: "pl",
+        text,
+        createdAt: Date.now()
+      });
+      input.value = "";
+      statusEl.textContent = "Đã gửi lời nhắn lại!";
+    });
+  </script>
+
+
+<div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0"><button type="button" id="btn-yes" style="border:0;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer;background:#e11d48;color:#fff">Đồng ý 💗</button><button type="button" id="btn-no" style="border:0;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer;background:#e5e7eb;color:#1f2937">Từ chối</button></div><div id="chat-history" class="ll-chat-box"></div><form id="reply-form" class="ll-reply-form"><input id="reply-input" maxlength="2000" placeholder="Gửi lời nhắn cho AD..." required=""><button class="ll-btn-send" type="submit">Gửi</button></form><p id="status" class="ll-status"></p></div><style>.ll-chat-box{display:grid;gap:8px;max-height:220px;overflow-y:auto;text-align:left;margin-top:16px;padding:12px;border-radius:16px;background:rgba(255,255,255,.75)}.ll-bubble{padding:9px 12px;border-radius:12px;font-size:13.5px;max-width:88%}.ll-bubble.pl{background:rgba(225, 29, 72, 0.18);margin-left:auto}.ll-bubble.ad{background:#fff}.ll-bubble p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.ll-reply-form{display:flex;gap:8px;margin-top:14px}.ll-reply-form input{min-width:0;flex:1;padding:12px 14px;border:1px solid #e5d5e0;border-radius:12px}.ll-btn-send{border:0;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer;background:#1f2033;color:#fff}.ll-status{margin:12px 0 0;color:#be123c;font-weight:650;font-size:13.5px;text-align:center}</style>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import { getDatabase, ref, update, push, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+const ROOM_ID = "rm_eUTh4fmAderxeUsR7u"; const db = getDatabase(initializeApp({"apiKey":"AIzaSyAHFlSyZKhlDZtMJqEAOC1LZ5GzUpOUY5I","authDomain":"ilovelink-2b8e0.firebaseapp.com","databaseURL":"https://ilovelink-2b8e0-default-rtdb.asia-southeast1.firebasedatabase.app","projectId":"ilovelink-2b8e0","storageBucket":"ilovelink-2b8e0.firebasestorage.app","messagingSenderId":"205093010784","appId":"1:205093010784:web:3233475c6f0192bfd1b205","measurementId":"G-JL8ZF1CHRX"})); const statusEl = document.getElementById("status"); const chatEl = document.getElementById("chat-history");
+async function sendChoice(c, t){ try{ await update(ref(db, "rooms/" + ROOM_ID), { choice:c, choiceText:t, updatedAt:Date.now() }); statusEl.textContent = "Đã gửi: " + t; }catch(e){ statusEl.textContent = "Lỗi gửi phản hồi."; } } document.getElementById("btn-yes")?.addEventListener("click", () => sendChoice("accepted", "Đồng ý")); document.getElementById("btn-no")?.addEventListener("click", () => sendChoice("declined", "Từ chối"));
+if (chatEl) { onValue(ref(db, "rooms/" + ROOM_ID + "/replies"), (s) => { const rows = Object.values(s.val() || {}).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); chatEl.replaceChildren(); for (const m of rows) { const b = document.createElement("div"); b.className = "ll-bubble " + (m.from === "ad" ? "ad" : "pl"); const p = document.createElement("p"); p.textContent = String(m.text || ""); b.appendChild(p); chatEl.appendChild(b); } chatEl.scrollTop = chatEl.scrollHeight; }); }
+document.getElementById("reply-form")?.addEventListener("submit", async (e) => { e.preventDefault(); const inp = document.getElementById("reply-input"), txt = inp?.value.trim() || ""; if (!txt) return; await set(push(ref(db, "rooms/" + ROOM_ID + "/replies")), { from:"pl", text:txt, createdAt:Date.now() }); inp.value = ""; if (statusEl) statusEl.textContent = "Đã gửi lời nhắn!"; });
+</script>
+</body></html>

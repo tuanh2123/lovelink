@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ec4899">
+  <title>LoveLink - Trang chủ</title>
+  <style>
+    :root {
+      --primary: #ec4899;
+      --primary-dark: #be185d;
+      --text: #292033;
+      --muted: #7b6c82;
+      --border: #f2dce8;
+      --soft-bg: #fff6fa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fff1f7 0%, #fce7f3 50%, #f5f3ff 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 15px 6%;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      color: var(--primary-dark);
+      font-size: 24px;
+      font-weight: 900;
+      text-decoration: none;
+    }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .nav a {
+      text-decoration: none;
+      color: #6f5972;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .nav a.active, .nav a:hover {
+      color: var(--primary-dark);
+    }
+    .container {
+      width: min(100% - 28px, 1080px);
+      margin: 30px auto 48px;
+    }
+    .builder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .card {
+      padding: 26px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 18px 48px rgba(190, 24, 93, 0.08);
+      border: 1px solid #fff;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    h1 {
+      margin: 8px 0 6px;
+      font-size: clamp(24px, 4vw, 32px);
+      color: var(--primary-dark);
+    }
+    h2 {
+      margin: 0 0 10px;
+      color: var(--primary-dark);
+      font-size: 19px;
+    }
+    .muted {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+    .field {
+      display: grid;
+      gap: 8px;
+      font-weight: 650;
+      font-size: 14px;
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      outline: none;
+      background: #fffafd;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.14);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+    }
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .tpl-card {
+      display: grid;
+      gap: 6px;
+      padding: 12px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border);
+      background: #fff9fc;
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+      color: var(--text);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .tpl-card:hover {
+      transform: translateY(-2px);
+      border-color: #f472b6;
+    }
+    .tpl-card.active {
+      border-color: var(--primary-dark);
+      background: #fff0f7;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.15);
+    }
+    .tpl-swatch {
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .tpl-name {
+      font-weight: 750;
+      font-size: 13px;
+      color: var(--primary-dark);
+    }
+    .tpl-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .color-preset {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1.5px #e5d4df;
+      cursor: pointer;
+      padding: 0;
+    }
+    .color-preset.active {
+      box-shadow: 0 0 0 2.5px var(--primary-dark);
+      transform: scale(1.08);
+    }
+    input[type="color"] {
+      width: 42px;
+      height: 34px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .sync-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .sync-option input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 20px;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #ec4899, #be185d);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.24);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .preview-sticky {
+      position: sticky;
+      top: 84px;
+    }
+    .preview-stage {
+      min-height: 350px;
+      padding: 22px 16px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffe4e6, #fbcfe8, #f3e8ff);
+    }
+    .preview-card {
+      width: 100%;
+      max-width: 340px;
+      padding: 22px 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.9);
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+    }
+    .preview-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: #fff;
+      background: #e11d48;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .preview-title {
+      margin: 0 0 10px;
+      font-size: 20px;
+      color: #be123c;
+      word-break: break-word;
+    }
+    .preview-msg {
+      margin: 0 0 16px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.75);
+      color: #374151;
+      font-size: 13.5px;
+      line-height: 1.6;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .preview-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .preview-pill {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .result-box {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 18px;
+      background: var(--soft-bg);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .hidden {
+      display: none;
+    }
+    .result-item {
+      margin: 12px 0;
+      padding: 13px 15px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+    }
+    .result-item a {
+      display: block;
+      margin-top: 6px;
+      color: var(--primary-dark);
+      font-size: 13.5px;
+      text-decoration: none;
+    }
+    .status-list {
+      display: grid;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .status-msg {
+      margin: 0;
+      color: var(--primary-dark);
+      font-weight: 650;
+      font-size: 13.5px;
+    }
+    .footer {
+      text-align: center;
+      padding: 22px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    @media (max-width: 880px) {
+      .builder-grid { grid-template-columns: 1fr; }
+      .preview-sticky { position: static; }
+    }
+    @media (max-width: 600px) {
+      .topbar { justify-content: center; }
+      .nav { justify-content: center; gap: 13px; }
+      .card { padding: 20px 16px; }
+      .template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" id="brand-name">LoveLink 💗</a>
+    <nav class="nav">
+      <a href="index.html" class="active">Trang chủ</a>
+      <a href="mau.html">Mẫu giao diện</a>
+      <a href="setting.html">Cài đặt</a>
+      <a href="lienhe.html">Liên hệ</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="builder-grid">
+      <section class="card">
+        <div class="hero">
+          <div style="font-size:40px">💌</div>
+          <h1>Tạo liên kết PL &amp; AD</h1>
+          <p class="muted">Tạo liên kết người nhận (PL) từ <code>mau/</code> và trang quản trị (AD) từ <code>mau/ad/</code> đồng bộ qua Firebase &amp; GitHub.</p>
+        </div>
+
+        <form id="create-form" class="stack" action="javascript:void(0)" method="post">
+          <label class="field" for="pl-slug-input">
+            <span>Tên đường dẫn người nhận (PL)</span>
+            <input type="text" id="pl-slug-input" name="plSlug" autocomplete="off" maxlength="60" placeholder="Ví dụ: totinh hoặc để trống tự tạo">
+            <small class="muted">Chỉ dùng chữ thường, số và dấu gạch ngang.</small>
+          </label>
+
+          <div class="field">
+            <span>Chọn mẫu giao diện (<code>mau/</code> &amp; <code>mau/ad/</code>)</span>
+            <div id="template-cards" class="template-grid" role="radiogroup">
+              <button type="button" class="tpl-card active" data-tpl="to-tinh">
+                <div class="tpl-swatch" style="background:linear-gradient(135deg,#ffe4e6,#fbcfe8,#f3e8ff)">💗</div>
+                <div class="tpl-name">Tỏ tình</div>
+                <div class="tpl-desc">Nút Đồng ý / Từ chối</div>
+              </button>
+              <button type="button" class="tpl-card" data-tpl="yeu">
+                <div class="tpl-swatch" style="background:linear-gradient(135deg,#fdf2f8,#fce7f3,#ede9fe)">💕</div>
+                <div class="tpl-name">Tình yêu</div>
+                <div class="tpl-desc">Ngọt ngào &amp; lãng mạn</div>
+              </button>
+              <button type="button" class="tpl-card" data-tpl="le">
+                <div class="tpl-swatch" style="background:linear-gradient(135deg,#fff7ed,#ffedd5,#fce7f3)">🎉</div>
+                <div class="tpl-name">Ngày lễ</div>
+                <div class="tpl-desc">Rực rỡ &amp; ấm áp</div>
+              </button>
+              <button type="button" class="tpl-card" data-tpl="8-3">
+                <div class="tpl-swatch" style="background:linear-gradient(135deg,#fdf4ff,#fae8ff,#fce7f3)">🌸</div>
+                <div class="tpl-name">8-3</div>
+                <div class="tpl-desc">Dịu dàng &amp; tinh tế</div>
+              </button>
+              <button type="button" class="tpl-card" data-tpl="20-11">
+                <div class="tpl-swatch" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7,#f0f9ff)">🌷</div>
+                <div class="tpl-name">20-11</div>
+                <div class="tpl-desc">Trang trọng &amp; tri ân</div>
+              </button>
+              <button type="button" class="tpl-card" data-tpl="19-11">
+                <div class="tpl-swatch" style="background:linear-gradient(135deg,#eff6ff,#dbeafe,#f5f3ff)">💙</div>
+                <div class="tpl-name">19-11</div>
+                <div class="tpl-desc">Thanh lịch &amp; chân thành</div>
+              </button>
+            </div>
+            <select id="template-select" name="template">
+              <option value="to-tinh">💗 Tỏ tình</option>
+              <option value="yeu">💕 Tình yêu</option>
+              <option value="le">🎉 Ngày lễ</option>
+              <option value="8-3">🌸 8-3</option>
+              <option value="20-11">🌷 20-11</option>
+              <option value="19-11">💙 19-11</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span>Màu nhấn chủ đạo</span>
+            <div class="color-row">
+              <button type="button" class="color-preset" data-color="#e11d48" style="background:#e11d48"></button>
+              <button type="button" class="color-preset" data-color="#db2777" style="background:#db2777"></button>
+              <button type="button" class="color-preset" data-color="#9333ea" style="background:#9333ea"></button>
+              <button type="button" class="color-preset" data-color="#ea580c" style="background:#ea580c"></button>
+              <button type="button" class="color-preset" data-color="#15803d" style="background:#15803d"></button>
+              <button type="button" class="color-preset" data-color="#1d4ed8" style="background:#1d4ed8"></button>
+              <input type="color" id="accent-color-input" value="#e11d48">
+            </div>
+          </div>
+
+          <label class="field" for="title-input">
+            <span>Tiêu đề</span>
+            <input type="text" id="title-input" name="title" maxlength="150" placeholder="Ví dụ: Gửi cậu..." required>
+          </label>
+
+          <label class="field" for="message-input">
+            <span>Lời nhắn</span>
+            <textarea id="message-input" name="message" rows="5" maxlength="5000" placeholder="Nhập lời chúc hoặc lời tỏ tình..." required></textarea>
+          </label>
+
+          <label class="sync-option" for="sync-github-check">
+            <input type="checkbox" id="sync-github-check" name="syncGithub" checked>
+            <span>Tạo tự động file <code>pl/{slug}.html</code> và <code>ad/{slug}.html</code> trên GitHub</span>
+          </label>
+
+          <button type="submit" class="btn primary" id="submit-btn">💌 Tạo liên kết PL &amp; AD</button>
+        </form>
+
+        <div id="result-box" class="result-box hidden"></div>
+      </section>
+
+      <aside class="card preview-sticky">
+        <h2>Xem trước giao diện PL</h2>
+        <p class="muted">Cập nhật trực tiếp theo mẫu, màu sắc, tiêu đề và lời nhắn bạn nhập.</p>
+        <div id="preview-stage" class="preview-stage">
+          <div class="preview-card">
+            <span id="preview-badge" class="preview-badge">💗 Tỏ tình</span>
+            <h3 id="preview-title" class="preview-title">Gửi cậu một điều nhỏ xinh...</h3>
+            <p id="preview-message" class="preview-msg">Lời nhắn của bạn sẽ hiển thị tại đây với khung kính mờ dịu nhẹ.</p>
+            <div id="preview-actions" class="preview-actions">
+              <span id="preview-yes" class="preview-pill" style="background:#e11d48;color:#fff">Đồng ý 💗</span>
+              <span class="preview-pill" style="background:#e5e7eb;color:#1f2937">Từ chối</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">Made with 💗 by LoveLink</footer>
+
+  <script>
+    (function () {
+      var META = {
+        "to-tinh": { icon: "💗", label: "Tỏ tình", bg: "linear-gradient(135deg,#ffe4e6,#fbcfe8,#f3e8ff)", accent: "#e11d48", dark: "#be123c", conf: true },
+        "yeu":     { icon: "💕", label: "Tình yêu", bg: "linear-gradient(135deg,#fdf2f8,#fce7f3,#ede9fe)", accent: "#db2777", dark: "#be185d", conf: false },
+        "le":      { icon: "🎉", label: "Ngày lễ", bg: "linear-gradient(135deg,#fff7ed,#ffedd5,#fce7f3)", accent: "#ea580c", dark: "#c2410c", conf: false },
+        "8-3":     { icon: "🌸", label: "8-3", bg: "linear-gradient(135deg,#fdf4ff,#fae8ff,#fce7f3)", accent: "#c026d3", dark: "#a21caf", conf: false },
+        "20-11":   { icon: "🌷", label: "20-11", bg: "linear-gradient(135deg,#f0fdf4,#dcfce7,#f0f9ff)", accent: "#15803d", dark: "#166534", conf: false },
+        "19-11":   { icon: "💙", label: "19-11", bg: "linear-gradient(135deg,#eff6ff,#dbeafe,#f5f3ff)", accent: "#1d4ed8", dark: "#1e40af", conf: false }
+      };
+
+      var cardWrap = document.getElementById("template-cards");
+      var sel = document.getElementById("template-select");
+      var colorEl = document.getElementById("accent-color-input");
+      var titleEl = document.getElementById("title-input");
+      var msgEl = document.getElementById("message-input");
+
+      function paint(tplId, syncColor) {
+        var m = META[tplId] || META["to-tinh"];
+        if (sel) sel.value = tplId;
+        if (cardWrap) {
+          var btns = cardWrap.querySelectorAll(".tpl-card");
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].classList.toggle("active", btns[i].getAttribute("data-tpl") === tplId);
+          }
+        }
+        if (syncColor && colorEl) colorEl.value = m.accent;
+        var acc = (colorEl && /^#[0-9a-fA-F]{6}$/.test(colorEl.value)) ? colorEl.value : m.accent;
+        var stage = document.getElementById("preview-stage");
+        if (stage) stage.style.background = m.bg;
+        var badge = document.getElementById("preview-badge");
+        if (badge) {
+          badge.style.background = acc;
+          badge.textContent = m.icon + " " + m.label;
+        }
+        var pt = document.getElementById("preview-title");
+        if (pt) {
+          pt.style.color = m.dark;
+          pt.textContent = (titleEl && titleEl.value.trim()) || "Gửi cậu một điều nhỏ xinh...";
+        }
+        var pm = document.getElementById("preview-message");
+        if (pm) {
+          pm.textContent = (msgEl && msgEl.value.trim()) || "Lời nhắn của bạn sẽ hiển thị tại đây với khung kính mờ dịu nhẹ.";
+        }
+        var py = document.getElementById("preview-yes");
+        if (py) py.style.background = acc;
+        var pa = document.getElementById("preview-actions");
+        if (pa) pa.style.display = m.conf ? "flex" : "none";
+      }
+
+      if (cardWrap) {
+        var cards = cardWrap.querySelectorAll(".tpl-card");
+        for (var i = 0; i < cards.length; i++) {
+          cards[i].addEventListener("click", function () {
+            paint(this.getAttribute("data-tpl") || "to-tinh", true);
+          });
+        }
+      }
+      if (sel) sel.addEventListener("change", function () { paint(sel.value, true); });
+      if (colorEl) colorEl.addEventListener("input", function () { paint(sel ? sel.value : "to-tinh", false); });
+      if (titleEl) titleEl.addEventListener("input", function () { paint(sel ? sel.value : "to-tinh", false); });
+      if (msgEl) msgEl.addEventListener("input", function () { paint(sel ? sel.value : "to-tinh", false); });
+
+      var presets = document.querySelectorAll(".color-preset");
+      for (var j = 0; j < presets.length; j++) {
+        presets[j].addEventListener("click", function () {
+          if (colorEl && this.getAttribute("data-color")) colorEl.value = this.getAttribute("data-color");
+          paint(sel ? sel.value : "to-tinh", false);
+        });
+      }
+
+      var qTpl = new URLSearchParams(location.search).get("template");
+      paint(qTpl && META[qTpl] ? qTpl : (sel ? sel.value : "to-tinh"), true);
+    })();
+  </script>
+
+  <script type="module">
+    import { db, getSystemConfig, randomCode, sanitizeSlug, escapeHtml } from "./js/firebase-config.js";
+    import { createOrUpdateGithubFile } from "./js/github-api.js";
+    import { getTemplateById } from "./js/templates.js";
+    import { ref, get, update } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    const THEMES = {
+      "to-tinh": { icon: "💗", label: "Tỏ tình", bg: "linear-gradient(135deg,#ffe4e6,#fbcfe8,#f3e8ff)", accent: "#e11d48", dark: "#be123c", isConfession: true },
+      "yeu":     { icon: "💕", label: "Tình yêu", bg: "linear-gradient(135deg,#fdf2f8,#fce7f3,#ede9fe)", accent: "#db2777", dark: "#be185d", isConfession: false },
+      "le":      { icon: "🎉", label: "Ngày lễ", bg: "linear-gradient(135deg,#fff7ed,#ffedd5,#fce7f3)", accent: "#ea580c", dark: "#c2410c", isConfession: false },
+      "8-3":     { icon: "🌸", label: "8-3", bg: "linear-gradient(135deg,#fdf4ff,#fae8ff,#fce7f3)", accent: "#c026d3", dark: "#a21caf", isConfession: false },
+      "20-11":   { icon: "🌷", label: "20-11", bg: "linear-gradient(135deg,#f0fdf4,#dcfce7,#f0f9ff)", accent: "#15803d", dark: "#166534", isConfession: false },
+      "19-11":   { icon: "💙", label: "19-11", bg: "linear-gradient(135deg,#eff6ff,#dbeafe,#f5f3ff)", accent: "#1d4ed8", dark: "#1e40af", isConfession: false }
+    };
+
+    const FIREBASE_CLIENT_CONFIG = {
+      apiKey: "AIzaSyAHFlSyZKhlDZtMJqEAOC1LZ5GzUpOUY5I",
+      authDomain: "ilovelink-2b8e0.firebaseapp.com",
+      databaseURL: "https://ilovelink-2b8e0-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ilovelink-2b8e0",
+      storageBucket: "ilovelink-2b8e0.firebasestorage.app",
+      messagingSenderId: "205093010784",
+      appId: "1:205093010784:web:3233475c6f0192bfd1b205",
+      measurementId: "G-JL8ZF1CHRX"
+    };
+
+    function hexToRgb(hex) {
+      const c = String(hex || "").replace("#", "");
+      if (c.length !== 6) return "225, 29, 72";
+      const n = parseInt(c, 16);
+      return Number.isNaN(n) ? "225, 29, 72" : `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+    }
+
+    function darkenHex(hex, amount = 0.22) {
+      const c = String(hex || "").replace("#", "");
+      if (c.length !== 6) return "#be123c";
+      const n = parseInt(c, 16);
+      if (Number.isNaN(n)) return "#be123c";
+      return "#" + [0, 1, 2].map((idx) => {
+        const v = (n >> (16 - idx * 8)) & 255;
+        return Math.max(0, Math.round(v * (1 - amount))).toString(16).padStart(2, "0");
+      }).join("");
+    }
+
+    async function loadTemplateHtml(templateId, theme, tplLabel) {
+      try {
+        const res = await fetch(new URL("mau/" + encodeURIComponent(templateId) + ".html", location.href).href, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const txt = await res.text();
+        if (txt.trim()) return txt;
+      } catch (e) {
+        console.warn("Fallback PL template:", e);
+      }
+      return [
+        "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\"><title>LoveLink</title>",
+        "<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px;display:flex;align-items:center;justify-content:center;background:" + theme.bg + ";font-family:system-ui,sans-serif;color:#292033}main.card{width:100%;max-width:500px;background:rgba(255,255,255,.9);padding:28px 22px;border-radius:24px;text-align:center;box-shadow:0 18px 40px rgba(15,23,42,.12)}.badge{display:inline-block;padding:6px 14px;border-radius:999px;color:#fff;font-size:13px;font-weight:700}.msg{white-space:pre-line;line-height:1.7;padding:16px;border-radius:16px;background:rgba(255,255,255,.8);margin:16px 0;text-align:left}</style></head>",
+        "<body><main class=\"card\"><span class=\"badge\" data-tpl-badge>" + escapeHtml(tplLabel) + "</span><h1 data-tpl-title></h1><p class=\"msg\" data-tpl-message></p></main></body></html>"
+      ].join("");
+    }
+
+    function buildFallbackAdminHtml(adSlug, plSlug, theme, acc, dark, ring) {
+      const cfg = JSON.stringify(FIREBASE_CLIENT_CONFIG);
+      const aSlug = JSON.stringify(adSlug);
+      const pRel = JSON.stringify("../pl/" + encodeURIComponent(plSlug) + ".html");
+      return [
+        "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\"><title>LoveLink Admin · " + escapeHtml(theme.label) + "</title>",
+        "<style>:root{--bg:" + theme.bg + ";--accent:" + acc + ";--dark:" + dark + ";--ring:" + ring + "}*{box-sizing:border-box}body{margin:0;padding:20px;background:var(--bg);font-family:system-ui,sans-serif;color:#292033;min-height:100vh}main{max-width:820px;margin:18px auto 40px}.card{background:rgba(255,255,255,.94);padding:24px;border-radius:22px;margin-bottom:18px;box-shadow:0 14px 36px rgba(15,23,42,.08)}.top-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}.badges{display:flex;gap:8px;flex-wrap:wrap}h1,h2{color:var(--dark);margin:8px 0}.muted,small{color:#7b6c82}.status{color:var(--dark);font-weight:700;min-height:22px;margin:10px 0 0}.banner-alert{display:none;padding:12px 16px;border-radius:14px;background:var(--ring);border:1px solid var(--accent);color:var(--dark);font-weight:700;margin-bottom:14px;cursor:pointer}.banner-alert.show{display:block}.message-box{white-space:pre-wrap;line-height:1.7;background:rgba(255,255,255,.8);padding:15px;border-radius:14px;border:1px solid #e5d5e0;margin:12px 0}.pill{display:inline-block;background:var(--ring);color:var(--dark);padding:7px 13px;border-radius:999px;font-weight:700;font-size:13px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 16px}.toolbar input{flex:1;min-width:200px;padding:11px 14px;border:1px solid #e5d5e0;border-radius:12px;font:inherit}.chat-list{display:grid;gap:10px;max-height:440px;overflow-y:auto}.msg-item{padding:13px 15px;border-radius:15px;border:1px solid #e5d5e0;max-width:85%}.msg-item.from-pl{background:var(--ring);align-self:start}.msg-item.from-ad{background:#fff;align-self:end;margin-left:auto}.msg-meta{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:6px}.msg-item p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}form{display:flex;gap:10px;margin-top:14px}textarea{flex:1;min-width:0;padding:12px 14px;border:1px solid #e5d5e0;border-radius:12px;font:inherit}button{padding:11px 16px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}button.secondary{background:var(--ring);color:var(--dark)}button:disabled{opacity:.55;cursor:not-allowed}@media(max-width:600px){form{flex-direction:column}.msg-item{max-width:95%}}</style></head>",
+        "<body><main><section class=\"card\"><div class=\"top-row\"><div><div class=\"badges\"><span class=\"pill\">🔐 QUẢN TRỊ</span><span class=\"pill\">" + escapeHtml(theme.icon + " Mẫu: " + theme.label) + "</span></div><h1>Quan sát &amp; phản hồi PL</h1><p class=\"muted\" style=\"margin:0\">Theo dõi phản hồi &amp; trò chuyện trực tiếp.</p></div><button type=\"button\" id=\"copy-pl-btn\" class=\"secondary\">📋 Sao chép link PL</button></div><p id=\"status\" class=\"status\">Đang tải...</p></section>",
+        "<section class=\"card\"><h2 id=\"title\">Thông tin PL</h2><p id=\"message\" class=\"message-box\">Đang tải...</p><span id=\"choice\" class=\"pill\">Chưa phản hồi</span></section>",
+        "<section class=\"card\"><h2>💬 Hội thoại hai chiều</h2><div id=\"new-msg-banner\" class=\"banner-alert\">🔔 Có tin nhắn mới từ PL — Nhấn để xem</div><div class=\"toolbar\"><input type=\"search\" id=\"search-input\" placeholder=\"Tìm kiếm tin nhắn...\"><button type=\"button\" id=\"clear-search-btn\" class=\"secondary\">Xóa lọc</button></div><div id=\"replies\" class=\"chat-list\">Đang tải...</div><form id=\"reply-form\"><textarea id=\"reply-input\" rows=\"3\" maxlength=\"2000\" placeholder=\"Nhập tin nhắn trả lời...\" required></textarea><button id=\"send\" type=\"submit\">Gửi phản hồi</button></form></section></main>",
+        "<script type=\"module\">",
+        "import { initializeApp } from \"https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js\";",
+        "import { getDatabase, ref, get, onValue, push, set } from \"https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js\";",
+        "const db = getDatabase(initializeApp(" + cfg + ")); const adSlug = " + aSlug + "; const plRelativePath = " + pRel + ";",
+        "const statusEl = document.getElementById(\"status\"), listEl = document.getElementById(\"replies\"), searchInput = document.getElementById(\"search-input\"), bannerEl = document.getElementById(\"new-msg-banner\");",
+        "let allMessages = [], knownPlCount = null, resolvedPlUrl = new URL(plRelativePath, window.location.href).href;",
+        "document.getElementById(\"copy-pl-btn\").addEventListener(\"click\", async (e) => { const btn = e.currentTarget; try { await navigator.clipboard.writeText(resolvedPlUrl); btn.textContent = \"✅ Đã sao chép link PL\"; } catch { btn.textContent = \"Không thể sao chép\"; } setTimeout(() => { btn.textContent = \"📋 Sao chép link PL\"; }, 1800); });",
+        "function fmt(ts) { return ts ? new Date(ts).toLocaleString(\"vi-VN\") : \"\"; }",
+        "function renderMsgs() { const q = searchInput.value.trim().toLowerCase(); const rows = q ? allMessages.filter((m) => String(m.text || \"\").toLowerCase().includes(q)) : allMessages; listEl.replaceChildren(); if (!rows.length) { const p = document.createElement(\"p\"); p.className = \"muted\"; p.textContent = q ? \"Không tìm thấy tin nhắn.\" : \"Chưa có tin nhắn nào.\"; listEl.appendChild(p); return; } for (const m of rows) { const isAd = m.from === \"ad\"; const box = document.createElement(\"article\"); box.className = \"msg-item \" + (isAd ? \"from-ad\" : \"from-pl\"); const meta = document.createElement(\"div\"); meta.className = \"msg-meta\"; const who = document.createElement(\"strong\"); who.textContent = isAd ? \"AD\" : \"PL\"; const t = document.createElement(\"small\"); t.textContent = fmt(m.createdAt); const body = document.createElement(\"p\"); body.textContent = String(m.text || \"\"); meta.append(who, t); box.append(meta, body); listEl.appendChild(box); } if (!q) listEl.scrollTop = listEl.scrollHeight; }",
+        "searchInput.addEventListener(\"input\", renderMsgs); document.getElementById(\"clear-search-btn\").addEventListener(\"click\", () => { searchInput.value = \"\"; renderMsgs(); }); bannerEl.addEventListener(\"click\", () => { bannerEl.classList.remove(\"show\"); searchInput.value = \"\"; renderMsgs(); });",
+        "(async () => { try { const aSnap = await get(ref(db, \"admins/\" + adSlug)); if (!aSnap.exists()) throw new Error(\"Không tìm thấy mã AD.\"); const admin = aSnap.val(); if (admin.plSlug) resolvedPlUrl = new URL(\"../pl/\" + encodeURIComponent(admin.plSlug) + \".html\", window.location.href).href; const lSnap = await get(ref(db, \"links/\" + admin.plSlug)); if (!lSnap.exists()) throw new Error(\"Không tìm thấy liên kết PL.\"); const link = lSnap.val(); document.getElementById(\"title\").textContent = link.title || \"\"; document.getElementById(\"message\").textContent = link.message || \"\"; onValue(ref(db, \"rooms/\" + admin.linkId), (snap) => { const r = snap.val() || {}; document.getElementById(\"choice\").textContent = \"Phản hồi: \" + (r.choiceText || \"Chưa phản hồi\") + (r.updatedAt ? \" (\" + fmt(r.updatedAt) + \")\" : \"\"); allMessages = Object.values(r.replies || {}).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); const plC = allMessages.filter((x) => x.from !== \"ad\").length; if (knownPlCount !== null && plC > knownPlCount) bannerEl.classList.add(\"show\"); knownPlCount = plC; renderMsgs(); statusEl.textContent = \"🟢 Đã kết nối Firebase\"; }, (err) => { statusEl.textContent = \"Lỗi: \" + err.message; }); document.getElementById(\"reply-form\").addEventListener(\"submit\", async (e) => { e.preventDefault(); const inp = document.getElementById(\"reply-input\"), btn = document.getElementById(\"send\"), txt = inp.value.trim(); if (!txt) return; btn.disabled = true; try { await set(push(ref(db, \"rooms/\" + admin.linkId + \"/replies\")), { from: \"ad\", text: txt, createdAt: Date.now() }); inp.value = \"\"; } finally { btn.disabled = false; } }); } catch (e) { statusEl.textContent = \"❌ \" + e.message; } })();",
+        "<" + "/script></body></html>"
+      ].join("\n");
+    }
+
+    async function buildAdminHtml({ templateId, adSlug, plSlug, accentColor }) {
+      const theme = THEMES[templateId] || THEMES["to-tinh"];
+      const acc = /^#[0-9a-fA-F]{6}$/.test(accentColor || "") ? accentColor : theme.accent;
+      const dark = acc === theme.accent ? theme.dark : darkenHex(acc);
+      const ring = `rgba(${hexToRgb(acc)}, 0.16)`;
+
+      try {
+        const res = await fetch(new URL("mau/ad/" + encodeURIComponent(templateId) + ".html", location.href).href, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const tplHtml = await res.text();
+        if (!tplHtml.trim()) throw new Error("Empty template");
+
+        const doc = new DOMParser().parseFromString(tplHtml, "text/html");
+        doc.querySelectorAll("link[href], script[src], img[src]").forEach((el) => {
+          const attr = el.hasAttribute("href") ? "href" : "src";
+          const val = el.getAttribute(attr);
+          if (val && !/^(https?:|data:|blob:|\/|\.\.\/)/i.test(val) && !val.startsWith("#")) {
+            el.setAttribute(attr, "../" + val);
+          }
+        });
+
+        const overrideStyle = doc.createElement("style");
+        overrideStyle.textContent = `:root{--accent:${acc};--dark:${dark};--ring:${ring};}`;
+        doc.head.appendChild(overrideStyle);
+
+        const plPath = "../pl/" + encodeURIComponent(plSlug) + ".html";
+        const bootScript = doc.createElement("script");
+        bootScript.textContent = [
+          "window.__LL_FIREBASE_CONFIG__=" + JSON.stringify(FIREBASE_CLIENT_CONFIG) + ";",
+          "window.__LL_AD_SLUG__=" + JSON.stringify(adSlug) + ";",
+          "window.__LL_PL_PATH__=" + JSON.stringify(plPath) + ";"
+        ].join("");
+
+        const runtimeScript = doc.querySelector("script[data-ll-admin-runtime]");
+        if (runtimeScript && runtimeScript.parentNode) {
+          runtimeScript.parentNode.insertBefore(bootScript, runtimeScript);
+        } else {
+          doc.body.appendChild(bootScript);
+        }
+
+        return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+      } catch (e) {
+        console.warn("Fallback AD template:", e);
+        return buildFallbackAdminHtml(adSlug, plSlug, theme, acc, dark, ring);
+      }
+    }
+
+    async function buildPlHtml({ title, message, linkId, templateId, accentColor }) {
+      const theme = THEMES[templateId] || THEMES["to-tinh"];
+      const info = getTemplateById(templateId) || { name: theme.label };
+      const label = `${theme.icon} ${info.name || theme.label}`;
+      const acc = /^#[0-9a-fA-F]{6}$/.test(accentColor || "") ? accentColor : theme.accent;
+      const dark = acc === theme.accent ? theme.dark : darkenHex(acc);
+      const ring = `rgba(${hexToRgb(acc)}, 0.18)`;
+
+      const raw = await loadTemplateHtml(templateId, theme, label);
+      const doc = new DOMParser().parseFromString(raw, "text/html");
+      doc.title = title;
+      doc.querySelectorAll("link[href], script[src], img[src]").forEach((el) => {
+        const attr = el.hasAttribute("href") ? "href" : "src";
+        const val = el.getAttribute(attr);
+        if (val && !/^(https?:|data:|blob:|\/|\.\.\/)/i.test(val) && !val.startsWith("#")) el.setAttribute(attr, "../" + val);
+      });
+
+      const badge = doc.querySelector("[data-tpl-badge], .badge");
+      if (badge) { badge.textContent = label; if (!badge.style.background) badge.style.background = acc; }
+      const h1 = doc.querySelector("[data-tpl-title], h1");
+      if (h1) { h1.textContent = title; if (!h1.style.color) h1.style.color = dark; }
+      const msg = doc.querySelector("[data-tpl-message], .msg, .message");
+      if (msg) msg.textContent = message;
+
+      const host = doc.querySelector("[data-tpl-interactive], main") || doc.body;
+      const wrap = doc.createElement("div");
+      if (theme.isConfession) {
+        wrap.insertAdjacentHTML("beforeend", `<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0"><button type="button" id="btn-yes" style="border:0;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer;background:${acc};color:#fff">Đồng ý 💗</button><button type="button" id="btn-no" style="border:0;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer;background:#e5e7eb;color:#1f2937">Từ chối</button></div>`);
+      }
+      wrap.insertAdjacentHTML("beforeend", `<div id="chat-history" class="ll-chat-box"></div><form id="reply-form" class="ll-reply-form"><input id="reply-input" maxlength="2000" placeholder="Gửi lời nhắn cho AD..." required><button class="ll-btn-send" type="submit">Gửi</button></form><p id="status" class="ll-status"></p>`);
+      host.appendChild(wrap);
+
+      const runtime = [
+        "<style>.ll-chat-box{display:grid;gap:8px;max-height:220px;overflow-y:auto;text-align:left;margin-top:16px;padding:12px;border-radius:16px;background:rgba(255,255,255,.75)}.ll-bubble{padding:9px 12px;border-radius:12px;font-size:13.5px;max-width:88%}.ll-bubble.pl{background:" + ring + ";margin-left:auto}.ll-bubble.ad{background:#fff}.ll-bubble p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.ll-reply-form{display:flex;gap:8px;margin-top:14px}.ll-reply-form input{min-width:0;flex:1;padding:12px 14px;border:1px solid #e5d5e0;border-radius:12px}.ll-btn-send{border:0;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer;background:#1f2033;color:#fff}.ll-status{margin:12px 0 0;color:" + dark + ";font-weight:650;font-size:13.5px;text-align:center}</style>",
+        "<script type=\"module\">",
+        "import { initializeApp } from \"https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js\";",
+        "import { getDatabase, ref, update, push, set, onValue } from \"https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js\";",
+        "const ROOM_ID = " + JSON.stringify(linkId) + "; const db = getDatabase(initializeApp(" + JSON.stringify(FIREBASE_CLIENT_CONFIG) + ")); const statusEl = document.getElementById(\"status\"); const chatEl = document.getElementById(\"chat-history\");",
+        theme.isConfession ? "async function sendChoice(c, t){ try{ await update(ref(db, \"rooms/\" + ROOM_ID), { choice:c, choiceText:t, updatedAt:Date.now() }); statusEl.textContent = \"Đã gửi: \" + t; }catch(e){ statusEl.textContent = \"Lỗi gửi phản hồi.\"; } } document.getElementById(\"btn-yes\")?.addEventListener(\"click\", () => sendChoice(\"accepted\", \"Đồng ý\")); document.getElementById(\"btn-no\")?.addEventListener(\"click\", () => sendChoice(\"declined\", \"Từ chối\"));" : "",
+        "if (chatEl) { onValue(ref(db, \"rooms/\" + ROOM_ID + \"/replies\"), (s) => { const rows = Object.values(s.val() || {}).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); chatEl.replaceChildren(); for (const m of rows) { const b = document.createElement(\"div\"); b.className = \"ll-bubble \" + (m.from === \"ad\" ? \"ad\" : \"pl\"); const p = document.createElement(\"p\"); p.textContent = String(m.text || \"\"); b.appendChild(p); chatEl.appendChild(b); } chatEl.scrollTop = chatEl.scrollHeight; }); }",
+        "document.getElementById(\"reply-form\")?.addEventListener(\"submit\", async (e) => { e.preventDefault(); const inp = document.getElementById(\"reply-input\"), txt = inp?.value.trim() || \"\"; if (!txt) return; await set(push(ref(db, \"rooms/\" + ROOM_ID + \"/replies\")), { from:\"pl\", text:txt, createdAt:Date.now() }); inp.value = \"\"; if (statusEl) statusEl.textContent = \"Đã gửi lời nhắn!\"; });",
+        "<" + "/script>"
+      ].join("\n");
+
+      return ("<!DOCTYPE html>\n" + doc.documentElement.outerHTML).replace("</body>", runtime + "\n</body>");
+    }
+
+    const form = document.getElementById("create-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resultBox = document.getElementById("result-box");
+
+    try {
+      const cfg = await getSystemConfig();
+      if (cfg?.siteName) {
+        const brand = document.getElementById("brand-name");
+        if (brand) brand.textContent = cfg.siteName;
+        document.title = cfg.siteName + " - Trang chủ";
+      }
+    } catch (e) {
+      console.error(e);
+    }
+
+    if (form) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (submitBtn && submitBtn.disabled) return;
+
+        const rawSlug = document.getElementById("pl-slug-input")?.value.trim() || "";
+        const templateId = document.getElementById("template-select")?.value || "to-tinh";
+        const accentColor = document.getElementById("accent-color-input")?.value || "#e11d48";
+        const title = document.getElementById("title-input")?.value.trim() || "";
+        const message = document.getElementById("message-input")?.value.trim() || "";
+        const syncGithub = Boolean(document.getElementById("sync-github-check")?.checked);
+
+        if (!title || !message) {
+          if (resultBox) {
+            resultBox.classList.remove("hidden");
+            resultBox.textContent = "Vui lòng nhập tiêu đề và lời nhắn.";
+          }
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Đang xử lý...";
+        }
+        if (resultBox) {
+          resultBox.classList.remove("hidden");
+          resultBox.innerHTML = "<p class=\"status-msg\">⏳ Đang tạo liên kết...</p>";
+        }
+
+        let plSlug = "";
+        let adSlug = "";
+        let linkId = "";
+        const lines = [];
+
+        try {
+          plSlug = rawSlug ? sanitizeSlug(rawSlug) : randomCode(14).toLowerCase();
+          if (!plSlug) throw new Error("Slug không hợp lệ.");
+          while ((await get(ref(db, "links/" + plSlug))).exists()) {
+            plSlug = (rawSlug ? sanitizeSlug(rawSlug) + "-" : "") + randomCode(5).toLowerCase();
+          }
+
+          adSlug = randomCode(20);
+          while ((await get(ref(db, "admins/" + adSlug))).exists()) {
+            adSlug = randomCode(20);
+          }
+
+          linkId = "rm_" + randomCode(18);
+          while ((await get(ref(db, "rooms/" + linkId))).exists()) {
+            linkId = "rm_" + randomCode(18);
+          }
+
+          const now = Date.now();
+          await update(ref(db), {
+            ["links/" + plSlug]: { linkId, plSlug, adSlug, templateId, accentColor, title, message, createdAt: now },
+            ["admins/" + adSlug]: { linkId, plSlug, adSlug, templateId, accentColor, createdAt: now },
+            ["rooms/" + linkId]: { choice: null, choiceText: "Chưa phản hồi", updatedAt: now }
+          });
+          lines.push("✅ Firebase: Đã lưu links, admins và rooms.");
+
+          if (syncGithub) {
+            const [plHtml, adHtml] = await Promise.all([
+              buildPlHtml({ title, message, linkId, templateId, accentColor }),
+              buildAdminHtml({ templateId, adSlug, plSlug, accentColor })
+            ]);
+
+            try {
+              await createOrUpdateGithubFile({
+                filePath: `pl/${plSlug}.html`,
+                content: plHtml,
+                message: `Create pl/${plSlug}.html`
+              });
+              lines.push(`✅ GitHub PL: pl/${plSlug}.html`);
+            } catch (err) {
+              lines.push(`❌ GitHub PL lỗi: ${err?.message || "Không rõ lỗi"}`);
+            }
+
+            try {
+              await createOrUpdateGithubFile({
+                filePath: `ad/${adSlug}.html`,
+                content: adHtml,
+                message: `Create ad/${adSlug}.html`
+              });
+              lines.push(`✅ GitHub AD: ad/${adSlug}.html`);
+            } catch (err) {
+              lines.push(`❌ GitHub AD lỗi: ${err?.message || "Không rõ lỗi"}`);
+            }
+          }
+        } catch (err) {
+          lines.push(`❌ Lỗi: ${err?.message || "Không thể xử lý."}`);
+        } finally {
+          const baseDir = new URL(".", window.location.href).href.replace(/\/$/, "");
+          const plUrl = plSlug ? `${baseDir}/pl/${encodeURIComponent(plSlug)}.html` : "";
+          const adUrl = adSlug ? `${baseDir}/ad/${encodeURIComponent(adSlug)}.html` : "";
+
+          if (resultBox) {
+            resultBox.classList.remove("hidden");
+            resultBox.innerHTML = `
+              <h2>${plUrl && adUrl ? "🎉 Đã tạo liên kết PL &amp; AD" : "⚠️ Kết quả xử lý"}</h2>
+              ${plUrl ? `<div class="result-item"><strong>💗 Link người nhận (PL)</strong><a href="${escapeHtml(plUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plUrl)}</a></div>` : ""}
+              ${adUrl ? `<div class="result-item"><strong>🔐 Link quản trị (AD)</strong><a href="${escapeHtml(adUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(adUrl)}</a></div>` : ""}
+              ${linkId ? `<div class="result-item"><span class="muted">Mã phòng: ${escapeHtml(linkId)}</span></div>` : ""}
+              <div class="status-list">${lines.map((x) => `<p class="status-msg">${escapeHtml(x)}</p>`).join("")}</div>
+            `;
+          }
+
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "💌 Tạo liên kết PL & AD";
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

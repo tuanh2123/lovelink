@@ -1,26 +1,30 @@
-import { remoteConfig } from "./firebase-config.js";
-import { fetchAndActivate, getString } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-remote-config.js";
+import { db } from "./firebase-config.js";
+import { ref, get } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
 
-// Để sẵn username (owner), repo và branch trong file; chỉ lấy token từ Firebase Remote Config
 const GITHUB_CONFIG = {
   owner: "tuanh2123",
   repo: "lovelink",
   branch: "main"
 };
 
-const TOKEN_PARAM_KEY = "github_token";
+const TOKEN_DB_PATH = "secrets/github_token";
 
-export async function getGithubTokenFromFirebase() {
-  try {
-    await fetchAndActivate(remoteConfig);
-  } catch (err) {
-    console.warn("Không fetch được Remote Config mới:", err);
+function extractTokenValue(raw) {
+  if (!raw) return "";
+  if (typeof raw === "string") {
+    return raw.replace(/^GITHUB_TOKEN\s*=\s*/i, "").trim();
   }
+  if (typeof raw === "object") {
+    const candidate = raw.token ?? raw.value ?? raw.key ?? "";
+    return String(candidate).replace(/^GITHUB_TOKEN\s*=\s*/i, "").trim();
+  }
+  return "";
+}
 
-  const raw = getString(remoteConfig, TOKEN_PARAM_KEY) || "";
-  return raw
-    .replace(/^GITHUB_TOKEN\s*=\s*/i, "")
-    .trim();
+export async function getGithubTokenFromFirebase(dbPath = TOKEN_DB_PATH) {
+  const snapshot = await get(ref(db, dbPath));
+  if (!snapshot.exists()) return "";
+  return extractTokenValue(snapshot.val());
 }
 
 function utf8ToBase64(str) {
@@ -86,10 +90,10 @@ async function putFileWithRetry(apiUrl, body, token, maxRetries = 4) {
   }
 }
 
-export async function createOrUpdateGithubFile({ filePath, content, message }) {
-  const token = await getGithubTokenFromFirebase();
+export async function createOrUpdateGithubFile({ filePath, content, message, tokenPath = TOKEN_DB_PATH }) {
+  const token = await getGithubTokenFromFirebase(tokenPath);
   if (!token) {
-    throw new Error(`Chưa lấy được token từ Firebase Remote Config (tham số "${TOKEN_PARAM_KEY}").`);
+    throw new Error(`Chưa lấy được token từ Realtime Database tại nhánh "${tokenPath}".`);
   }
 
   const { owner, repo, branch } = GITHUB_CONFIG;

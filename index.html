@@ -8,297 +8,1567 @@
   <title>LoveLink - Trang chủ</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
-    :root{--primary:#ec4899;--primary-dark:#be185d;--surface:#fff;--text:#292033;--muted:#817487;--border:#f2dce8}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:linear-gradient(135deg,#fff1f7,#fce7f3,#fdf2f8);color:var(--text);font-family:system-ui,-apple-system,sans-serif}
-    .topbar{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;padding:16px 6%;background:rgba(255,255,255,.9);backdrop-filter:blur(15px);border-bottom:1px solid var(--border)}
-    .brand{color:var(--primary-dark);font-size:25px;font-weight:900;text-decoration:none}
-    .nav{display:flex;flex-wrap:wrap;gap:18px}.nav a{text-decoration:none;color:#725c70;font-weight:600;font-size:14px}.nav a.active,.nav a:hover{color:var(--primary-dark)}
-    .container{width:min(100% - 30px,760px);margin:45px auto}.card{padding:30px;border-radius:25px;background:var(--surface);box-shadow:0 18px 55px rgba(190,24,93,.09);border:1px solid rgba(255,255,255,.9)}
-    .hero{text-align:center;margin-bottom:28px}.hero-icon{font-size:45px}h1{margin:8px 0;font-size:clamp(25px,5vw,34px);color:var(--primary-dark)}.muted{color:var(--muted);line-height:1.65}
-    .stack{display:grid;gap:19px}label{display:grid;gap:8px;font-weight:650;font-size:14px}
-    input,select,textarea{width:100%;padding:13px 15px;border:1px solid var(--border);border-radius:13px;outline:none;background:#fffafd;color:var(--text);font:inherit;font-size:14px;transition:.2s}
-    input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(236,72,153,.12)}textarea{resize:vertical}
-    .sync-option{display:flex;align-items:center;gap:10px;font-weight:500;color:var(--muted)}.sync-option input{width:18px;height:18px;accent-color:var(--primary)}
-    .btn{border:0;border-radius:13px;padding:14px 20px;font:inherit;font-weight:750;cursor:pointer;transition:.2s}.btn.primary{background:linear-gradient(135deg,#ec4899,#be185d);color:white;box-shadow:0 8px 20px rgba(236,72,153,.22)}.btn:hover{transform:translateY(-2px)}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
-    .result-box{margin-top:24px;padding:20px;border-radius:17px;background:#fff5fa;border:1px solid var(--border);overflow-wrap:anywhere}.hidden{display:none}.result-box h2{color:var(--primary-dark);font-size:20px}
-    .result-item{margin:15px 0;padding:13px;background:white;border:1px solid var(--border);border-radius:12px}.result-item a{display:block;margin-top:7px;color:var(--primary-dark);overflow-wrap:anywhere}
-    .result-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.btn-small{padding:9px 13px;background:#fce7f3;color:#9d174d;border-radius:9px;border:0;font-weight:700;cursor:pointer}.status-msg{color:#be185d;font-weight:600}
-    .footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}
-    @media(max-width:600px){.topbar{justify-content:center}.nav{justify-content:center;gap:13px}.card{padding:21px 17px}.container{margin:25px auto}}
+    :root {
+      --primary: #ec4899;
+      --primary-dark: #be185d;
+      --surface: #ffffff;
+      --text: #292033;
+      --muted: #7b6c82;
+      --border: #f2dce8;
+      --soft-bg: #fff6fa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fff1f7 0%, #fce7f3 50%, #f5f3ff 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 15px 6%;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      color: var(--primary-dark);
+      font-size: 24px;
+      font-weight: 900;
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: #6f5972;
+      font-weight: 600;
+      font-size: 14px;
+      transition: color 0.2s ease;
+    }
+
+    .nav a.active,
+    .nav a:hover {
+      color: var(--primary-dark);
+    }
+
+    .container {
+      width: min(100% - 28px, 1080px);
+      margin: 34px auto 48px;
+    }
+
+    .builder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      padding: 28px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 18px 48px rgba(190, 24, 93, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .hero-icon {
+      font-size: 42px;
+      line-height: 1.1;
+    }
+
+    h1 {
+      margin: 8px 0 6px;
+      font-size: clamp(24px, 4vw, 32px);
+      color: var(--primary-dark);
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      color: var(--primary-dark);
+      font-size: 19px;
+    }
+
+    .muted {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    label.field {
+      display: grid;
+      gap: 8px;
+      font-weight: 650;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      outline: none;
+      background: #fffafd;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.14);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+    }
+
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tpl-card {
+      position: relative;
+      display: grid;
+      gap: 6px;
+      padding: 12px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border);
+      background: #fff9fc;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      font: inherit;
+      color: var(--text);
+    }
+
+    .tpl-card:hover {
+      transform: translateY(-2px);
+      border-color: #f472b6;
+    }
+
+    .tpl-card.active {
+      border-color: var(--primary-dark);
+      background: #fff0f7;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.15);
+    }
+
+    .tpl-swatch {
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .tpl-name {
+      font-weight: 750;
+      font-size: 13px;
+      color: var(--primary-dark);
+    }
+
+    .tpl-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .color-preset {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1.5px #e5d4df;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .color-preset.active {
+      box-shadow: 0 0 0 2.5px var(--primary-dark);
+      transform: scale(1.08);
+    }
+
+    input[type="color"] {
+      width: 42px;
+      height: 34px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .sync-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .sync-option input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 20px;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #ec4899, #be185d);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.24);
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .preview-sticky {
+      position: sticky;
+      top: 84px;
+    }
+
+    .preview-stage {
+      min-height: 360px;
+      padding: 24px 18px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffe4e6, #fbcfe8, #f3e8ff);
+      transition: background 0.25s ease;
+    }
+
+    .preview-card {
+      width: 100%;
+      max-width: 340px;
+      padding: 24px 20px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12);
+      text-align: center;
+    }
+
+    .preview-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: #fff;
+      background: #e11d48;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .preview-title {
+      margin: 0 0 10px;
+      font-size: 20px;
+      line-height: 1.3;
+      color: #be123c;
+      word-break: break-word;
+    }
+
+    .preview-msg {
+      margin: 0 0 16px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #374151;
+      font-size: 13.5px;
+      line-height: 1.6;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .preview-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .preview-pill {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .result-box {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 18px;
+      background: var(--soft-bg);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .result-item {
+      margin: 14px 0;
+      padding: 13px 15px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+    }
+
+    .result-item a {
+      display: block;
+      margin-top: 6px;
+      color: var(--primary-dark);
+      font-size: 13.5px;
+      text-decoration: none;
+    }
+
+    .result-item a:hover {
+      text-decoration: underline;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .btn-small {
+      padding: 8px 12px;
+      background: #fce7f3;
+      color: #9d174d;
+      border-radius: 10px;
+      border: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-small:hover {
+      background: #fbcfe8;
+    }
+
+    .status-list {
+      display: grid;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .status-msg {
+      margin: 0;
+      color: var(--primary-dark);
+      font-weight: 650;
+      font-size: 13.5px;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 22px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 880px) {
+      .builder-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-sticky {
+        position: static;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        justify-content: center;
+      }
+
+      .nav {
+        justify-content: center;
+        gap: 13px;
+      }
+
+      .card {
+        padding: 20px 16px;
+      }
+
+      .template-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
   </style>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="index.html" id="brand-name">LoveLink 💗</a>
-  <nav class="nav" aria-label="Điều hướng chính">
-    <a href="index.html" class="active">Trang chủ</a>
-    <a href="mau.html">Mẫu giao diện</a>
-    <a href="setting.html">Cài đặt</a>
-    <a href="lienhe.html">Liên hệ</a>
-  </nav>
-</header>
+  <header class="topbar">
+    <a class="brand" href="index.html" id="brand-name">LoveLink 💗</a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="index.html" class="active">Trang chủ</a>
+      <a href="mau.html">Mẫu giao diện</a>
+      <a href="setting.html">Cài đặt</a>
+      <a href="lienhe.html">Liên hệ</a>
+    </nav>
+  </header>
 
-<main class="container">
-  <section class="card">
-    <div class="hero">
-      <div class="hero-icon">💌</div>
-      <h1>Tạo liên kết PL &amp; AD</h1>
-      <p class="muted">Tạo liên kết gửi lời nhắn đặc biệt và liên kết quản trị riêng. Dữ liệu được đồng bộ thông qua Firebase.</p>
+  <main class="container">
+    <div class="builder-grid">
+      <section class="card">
+        <div class="hero">
+          <div class="hero-icon">💌</div>
+          <h1>Tạo liên kết PL &amp; AD</h1>
+          <p class="muted">Tạo liên kết người nhận (PL) và trang quản trị (AD) đồng bộ thời gian thực qua Firebase và xuất trang tĩnh lên GitHub.</p>
+        </div>
+
+        <form id="create-form" class="stack" novalidate>
+          <label class="field" for="pl-slug-input">
+            <span>Tên đường dẫn người nhận (PL)</span>
+            <input type="text" id="pl-slug-input" name="plSlug" autocomplete="off" maxlength="60" placeholder="Ví dụ: totinh hoặc để trống tự tạo">
+            <small class="muted">Chỉ dùng chữ thường, số và dấu gạch ngang.</small>
+          </label>
+
+          <div class="field">
+            <span>Chọn mẫu giao diện (lấy từ thư mục <code>mau/</code>)</span>
+            <div id="template-cards" class="template-grid" role="radiogroup" aria-label="Chọn mẫu giao diện"></div>
+            <select id="template-select" name="template" class="hidden">
+              <option value="to-tinh">Tỏ tình</option>
+              <option value="yeu">Tình yêu</option>
+              <option value="le">Ngày lễ</option>
+              <option value="8-3">8-3</option>
+              <option value="20-11">20-11</option>
+              <option value="19-11">19-11</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span>Màu nhấn chủ đạo</span>
+            <div class="color-row">
+              <button type="button" class="color-preset" data-color="#e11d48" style="background:#e11d48" title="Hồng đỏ"></button>
+              <button type="button" class="color-preset" data-color="#db2777" style="background:#db2777" title="Hồng sen"></button>
+              <button type="button" class="color-preset" data-color="#9333ea" style="background:#9333ea" title="Tím pastel"></button>
+              <button type="button" class="color-preset" data-color="#ea580c" style="background:#ea580c" title="Cam ấm"></button>
+              <button type="button" class="color-preset" data-color="#15803d" style="background:#15803d" title="Xanh lá"></button>
+              <button type="button" class="color-preset" data-color="#1d4ed8" style="background:#1d4ed8" title="Xanh dương"></button>
+              <input type="color" id="accent-color-input" value="#e11d48" aria-label="Chọn màu tùy chỉnh">
+            </div>
+          </div>
+
+          <label class="field" for="title-input">
+            <span>Tiêu đề</span>
+            <input type="text" id="title-input" name="title" maxlength="150" placeholder="Ví dụ: Gửi cậu..." required>
+          </label>
+
+          <label class="field" for="message-input">
+            <span>Lời nhắn</span>
+            <textarea id="message-input" name="message" rows="5" maxlength="5000" placeholder="Nhập lời chúc hoặc lời tỏ tình..." required></textarea>
+          </label>
+
+          <label class="sync-option" for="sync-github-check">
+            <input type="checkbox" id="sync-github-check" name="syncGithub" checked>
+            <span>Tạo tự động file <code>pl/{slug}.html</code> và <code>ad/{slug}.html</code> trên GitHub</span>
+          </label>
+
+          <button type="submit" class="btn primary" id="submit-btn">💌 Tạo liên kết PL &amp; AD</button>
+        </form>
+
+        <div id="result-box" class="result-box hidden" aria-live="polite"></div>
+      </section>
+
+      <aside class="card preview-sticky">
+        <h2>Xem trước giao diện PL</h2>
+        <p class="muted">Cập nhật trực tiếp theo mẫu, màu sắc, tiêu đề và lời nhắn bạn nhập.</p>
+
+        <div id="preview-stage" class="preview-stage">
+          <div class="preview-card">
+            <span id="preview-badge" class="preview-badge">💗 Tỏ tình</span>
+            <h3 id="preview-title" class="preview-title">Gửi cậu một điều nhỏ xinh...</h3>
+            <p id="preview-message" class="preview-msg">Lời nhắn của bạn sẽ hiển thị tại đây với khung kính mờ dịu nhẹ và hiệu ứng tinh tế.</p>
+            <div id="preview-actions" class="preview-actions">
+              <span id="preview-yes" class="preview-pill" style="background:#e11d48;color:#fff">Đồng ý 💗</span>
+              <span class="preview-pill" style="background:#e5e7eb;color:#1f2937">Từ chối</span>
+            </div>
+          </div>
+        </div>
+      </aside>
     </div>
+  </main>
 
-    <form id="create-form" class="stack" novalidate>
-      <label for="pl-slug-input">Tên đường dẫn người nhận (PL)
-        <input type="text" id="pl-slug-input" name="plSlug" autocomplete="off" maxlength="60" placeholder="Ví dụ: totinh hoặc để trống tự tạo">
-        <small class="muted">Chỉ sử dụng chữ thường, số và dấu gạch ngang.</small>
-      </label>
-      <label for="template-select">Chọn mẫu giao diện
-        <select id="template-select" name="template">
-          <option value="to-tinh">💗 Tỏ tình</option><option value="yeu">💕 Tình yêu</option><option value="le">🎉 Ngày lễ</option><option value="8-3">🌸 8-3</option><option value="20-11">🌷 20-11</option><option value="19-11">💙 19-11</option>
-        </select>
-      </label>
-      <label for="title-input">Tiêu đề
-        <input type="text" id="title-input" name="title" maxlength="150" placeholder="Ví dụ: Gửi cậu..." required>
-      </label>
-      <label for="message-input">Lời nhắn
-        <textarea id="message-input" name="message" rows="5" maxlength="5000" placeholder="Nhập lời chúc hoặc lời tỏ tình..." required></textarea>
-      </label>
-      <label class="sync-option" for="sync-github-check">
-        <input type="checkbox" id="sync-github-check" name="syncGithub" checked>
-        Tạo file HTML giao diện đẹp lên GitHub
-      </label>
-      <button type="submit" class="btn primary" id="submit-btn">💌 Tạo liên kết PL &amp; AD</button>
-    </form>
-    <div id="result-box" class="result-box hidden" aria-live="polite"></div>
-  </section>
-</main>
-<footer class="footer">Made with 💗 by LoveLink</footer>
+  <footer class="footer">Made with 💗 by LoveLink</footer>
 
-<script type="module">
-  import {db,getSystemConfig,randomCode,sanitizeSlug,escapeHtml} from "./js/firebase-config.js";
-  import {createOrUpdateGithubFile} from "./js/github-api.js";
-  import {getTemplateById} from "./js/templates.js";
-  import {ref,get,update} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+  <script type="module">
+    import { db, getSystemConfig, randomCode, sanitizeSlug, escapeHtml } from "./js/firebase-config.js";
+    import { createOrUpdateGithubFile } from "./js/github-api.js";
+    import { getTemplateById } from "./js/templates.js";
+    import { ref, get, update } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
 
-  const THEMES={
-    "to-tinh":{bg:"linear-gradient(135deg,#ffe4e6,#fbcfe8)",accent:"#e11d48",dark:"#be123c",focusRing:"rgba(225,29,72,.14)",isConfession:true},
-    "yeu":{bg:"linear-gradient(135deg,#fdf2f8,#fce7f3)",accent:"#db2777",dark:"#be185d",focusRing:"rgba(219,39,119,.14)",isConfession:false},
-    "le":{bg:"linear-gradient(135deg,#fff7ed,#ffedd5)",accent:"#ea580c",dark:"#c2410c",focusRing:"rgba(234,88,12,.14)",isConfession:false},
-    "8-3":{bg:"linear-gradient(135deg,#fdf4ff,#fae8ff)",accent:"#c026d3",dark:"#a21caf",focusRing:"rgba(192,38,211,.14)",isConfession:false},
-    "20-11":{bg:"linear-gradient(135deg,#f0fdf4,#dcfce7)",accent:"#15803d",dark:"#166534",focusRing:"rgba(21,128,61,.14)",isConfession:false},
-    "19-11":{bg:"linear-gradient(135deg,#eff6ff,#dbeafe)",accent:"#1d4ed8",dark:"#1e40af",focusRing:"rgba(29,78,216,.14)",isConfession:false}
-  };
-
-  const FIREBASE_CLIENT_CONFIG={
-    apiKey:"AIzaSyAHFlSyZKhlDZtMJqEAOC1LZ5GzUpOUY5I",
-    authDomain:"proxy-b73b2.firebaseapp.com",
-    databaseURL:"https://proxy-b73b2-default-rtdb.firebaseio.com",
-    projectId:"proxy-b73b2",
-    storageBucket:"proxy-b73b2.firebasestorage.app",
-    messagingSenderId:"205093010784",
-    appId:"1:205093010784:web:3233475c6f0192bfd1b205",
-    measurementId:"G-JL8ZF1CHRX"
-  };
-
-  function buildAdminPage({adSlug}){
-    const config=JSON.stringify(FIREBASE_CLIENT_CONFIG);
-    const slug=JSON.stringify(adSlug);
-    return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LoveLink Admin</title>
-<style>
-*{box-sizing:border-box}body{margin:0;padding:20px;background:linear-gradient(135deg,#fff1f7,#fce7f3);font-family:system-ui,sans-serif;color:#292033}
-main{max-width:760px;margin:24px auto}.card{background:white;padding:24px;border-radius:20px;margin-bottom:16px;box-shadow:0 12px 35px #be185d18}
-h1,h2{color:#be185d;margin-top:0}.muted,small{color:#817487}.status{color:#be185d;font-weight:650;min-height:22px}.message{white-space:pre-wrap;line-height:1.7;background:#fff7fb;padding:15px;border-radius:12px}
-.pill{display:inline-block;background:#fce7f3;color:#9d174d;padding:7px 12px;border-radius:30px;font-weight:700}
-.reply{padding:12px;border:1px solid #f2dce8;border-radius:12px;margin:10px 0}.reply p{white-space:pre-wrap;overflow-wrap:anywhere}
-form{display:flex;gap:9px;margin-top:12px}textarea{flex:1;min-width:0;padding:12px;border:1px solid #f2dce8;border-radius:12px;font:inherit}
-button{padding:12px 17px;border:0;border-radius:12px;background:#be185d;color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.5}
-@media(max-width:520px){form{flex-direction:column}.card{padding:18px}}
-</style></head><body><main>
-<section class="card"><span class="pill">🔐 KHU VỰC QUẢN TRỊ</span><h1>LoveLink Admin 💗</h1><p class="muted">Theo dõi phản hồi và trò chuyện với người nhận.</p><p id="status" class="status">Đang tải...</p></section>
-<section class="card"><h2 id="title">Thông tin PL</h2><p id="message" class="message">Đang tải...</p><p id="choice" class="pill">Chưa phản hồi</p></section>
-<section class="card"><h2>💬 Tin nhắn</h2><div id="replies">Đang tải...</div><form id="reply-form"><textarea id="reply-input" rows="3" maxlength="2000" placeholder="Nhập phản hồi..." required></textarea><button id="send" type="submit">Gửi phản hồi</button></form></section>
-</main><script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-import{getDatabase,ref,get,onValue,push,set}from"https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
-const db=getDatabase(initializeApp(${config})),adSlug=${slug};
-const status=document.getElementById("status"),list=document.getElementById("replies");
-function renderReplies(data){
- list.replaceChildren();
- const rows=Object.values(data||{}).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
- if(!rows.length){list.textContent="Chưa có tin nhắn.";return}
- for(const item of rows){const box=document.createElement("article");box.className="reply";
- const who=document.createElement("strong");who.textContent=item.from==="ad"?"Quản trị viên":"Người nhận (PL)";
- const msg=document.createElement("p");msg.textContent=String(item.text||"");
- const time=document.createElement("small");time.textContent=item.createdAt?new Date(item.createdAt).toLocaleString("vi-VN"):"";
- box.append(who,msg,time);list.appendChild(box)}
-}
-try{
- const a=await get(ref(db,"admins/"+adSlug));if(!a.exists())throw Error("Không tìm thấy mã AD.");
- const admin=a.val(),l=await get(ref(db,"links/"+admin.plSlug));if(!l.exists())throw Error("Không tìm thấy liên kết PL.");
- const link=l.val();document.getElementById("title").textContent=link.title||"Không có tiêu đề";
- document.getElementById("message").textContent=link.message||"";
- const roomRef=ref(db,"rooms/"+admin.linkId);
- onValue(roomRef,s=>{const room=s.val()||{};document.getElementById("choice").textContent="Phản hồi: "+(room.choiceText||"Chưa phản hồi");renderReplies(room.replies);status.textContent="🟢 Đã kết nối Firebase · Đồng bộ trực tiếp"},e=>status.textContent="Lỗi Firebase: "+e.message);
- document.getElementById("reply-form").addEventListener("submit",async e=>{
-  e.preventDefault();const input=document.getElementById("reply-input"),btn=document.getElementById("send"),text=input.value.trim();if(!text)return;
-  btn.disabled=true;try{await set(push(ref(db,"rooms/"+admin.linkId+"/replies")),{from:"ad",text,createdAt:Date.now()});input.value="";status.textContent="Đã gửi phản hồi."}
-  catch(err){status.textContent="Gửi thất bại: "+err.message}finally{btn.disabled=false}
- });
-}catch(err){status.textContent="❌ "+err.message;list.textContent="Không thể tải dữ liệu."}
-<\/script></body></html>`;
-  }
-
-  function buildStyledPage({title,message,linkId,templateId}){
-    const theme=THEMES[templateId]||THEMES["to-tinh"];
-    const info=getTemplateById(templateId)||{name:"LoveLink"};
-    const safeTitle=escapeHtml(title),safeMessage=escapeHtml(message),safeId=escapeHtml(linkId),safeName=escapeHtml(info.name);
-    const config=JSON.stringify(FIREBASE_CLIENT_CONFIG);
-    const confession=theme.isConfession?`
-      <div class="actions"><button type="button" id="btn-yes" class="btn-yes">Đồng ý 💗</button><button type="button" id="btn-no" class="btn-no">Không đồng ý</button></div>`:"";
-    const confessionJS=theme.isConfession?`
-      async function sendChoice(choice,choiceText){
-        const buttons=[document.getElementById("btn-yes"),document.getElementById("btn-no")];
-        buttons.forEach(b=>{if(b)b.disabled=true});
-        try{
-          await update(ref(db,"rooms/"+ROOM_ID),{choice,choiceText,updatedAt:Date.now()});
-          statusEl.textContent="Đã gửi phản hồi: "+choiceText;
-        }catch(error){console.error(error);statusEl.textContent="Không thể gửi phản hồi."}
-        finally{buttons.forEach(b=>{if(b)b.disabled=false})}
+    const THEMES = {
+      "to-tinh": {
+        icon: "💗",
+        label: "Tỏ tình",
+        desc: "Nút Đồng ý / Từ chối",
+        bg: "linear-gradient(135deg, #ffe4e6 0%, #fbcfe8 52%, #f3e8ff 100%)",
+        accent: "#e11d48",
+        dark: "#be123c",
+        isConfession: true
+      },
+      "yeu": {
+        icon: "💕",
+        label: "Tình yêu",
+        desc: "Ngọt ngào & lãng mạn",
+        bg: "linear-gradient(135deg, #fdf2f8 0%, #fce7f3 50%, #ede9fe 100%)",
+        accent: "#db2777",
+        dark: "#be185d",
+        isConfession: false
+      },
+      "le": {
+        icon: "🎉",
+        label: "Ngày lễ",
+        desc: "Rực rỡ & ấm áp",
+        bg: "linear-gradient(135deg, #fff7ed 0%, #ffedd5 55%, #fce7f3 100%)",
+        accent: "#ea580c",
+        dark: "#c2410c",
+        isConfession: false
+      },
+      "8-3": {
+        icon: "🌸",
+        label: "8-3",
+        desc: "Dịu dàng & tinh tế",
+        bg: "linear-gradient(135deg, #fdf4ff 0%, #fae8ff 50%, #fce7f3 100%)",
+        accent: "#c026d3",
+        dark: "#a21caf",
+        isConfession: false
+      },
+      "20-11": {
+        icon: "🌷",
+        label: "20-11",
+        desc: "Trang trọng & tri ân",
+        bg: "linear-gradient(135deg, #f0fdf4 0%, #dcfce7 55%, #f0f9ff 100%)",
+        accent: "#15803d",
+        dark: "#166534",
+        isConfession: false
+      },
+      "19-11": {
+        icon: "💙",
+        label: "19-11",
+        desc: "Thanh lịch & chân thành",
+        bg: "linear-gradient(135deg, #eff6ff 0%, #dbeafe 55%, #f5f3ff 100%)",
+        accent: "#1d4ed8",
+        dark: "#1e40af",
+        isConfession: false
       }
-      document.getElementById("btn-yes")?.addEventListener("click",()=>sendChoice("accepted","Đồng ý"));
-      document.getElementById("btn-no")?.addEventListener("click",()=>sendChoice("declined","Không đồng ý"));
-    `:"";
+    };
 
-    return `<!DOCTYPE html>
-<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle}</title>
-<style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px;display:flex;align-items:center;justify-content:center;background:${theme.bg};font-family:system-ui,sans-serif;color:#1f2937}
-.card{width:100%;max-width:480px;background:#ffffffed;padding:32px 25px;border-radius:24px;text-align:center;box-shadow:0 20px 45px #0f172a1f}
-.badge{display:inline-block;background:${theme.accent};color:white;padding:6px 13px;border-radius:50px;font-size:13px;font-weight:bold}
-h1{color:${theme.dark};font-size:27px;line-height:1.3}.msg{white-space:pre-line;line-height:1.7;padding:17px;border-radius:15px;background:#f9fafb;margin-bottom:24px}
-.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}button{border:0;padding:12px 18px;border-radius:12px;font-weight:bold;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
-.btn-yes{background:${theme.accent};color:white}.btn-no{background:#e5e7eb;color:#1f2937}.btn-send{background:#111827;color:white}
-.reply-form{display:flex;gap:8px;margin-top:20px}input{min-width:0;flex:1;padding:12px;border:1px solid #d1d5db;border-radius:11px;outline:none}
-input:focus{border-color:${theme.accent};box-shadow:0 0 0 3px ${theme.focusRing}}.status{margin-top:15px;color:${theme.dark};font-weight:600;min-height:22px}
-@media(max-width:420px){.reply-form{flex-direction:column}}
-</style></head><body><main class="card"><span class="badge">${safeName}</span><h1>${safeTitle}</h1><p class="msg">${safeMessage}</p>${confession}
-<form id="reply-form" class="reply-form"><input id="reply-input" maxlength="2000" placeholder="Gửi lời nhắn..." required><button class="btn-send" type="submit">Gửi</button></form>
-<p id="status" class="status" aria-live="polite"></p></main>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-import {getDatabase,ref,update,push,set} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
-const ROOM_ID="${safeId}";const app=initializeApp(${config});const db=getDatabase(app);const statusEl=document.getElementById("status");
-${confessionJS}
-document.getElementById("reply-form").addEventListener("submit",async e=>{
-e.preventDefault();const input=document.getElementById("reply-input");const message=input.value.trim();const button=e.currentTarget.querySelector("button");if(!message)return;button.disabled=true;
-try{await set(push(ref(db,"rooms/"+ROOM_ID+"/replies")),{from:"pl",text:message,createdAt:Date.now()});input.value="";statusEl.textContent="Đã gửi lời nhắn thành công!"}
-catch(error){console.error(error);statusEl.textContent="Không thể gửi lời nhắn."}finally{button.disabled=false}
-});
-<\/script></body></html>`;
-  }
+    const FIREBASE_CLIENT_CONFIG = {
+      apiKey: "AIzaSyAHFlSyZKhlDZtMJqEAOC1LZ5GzUpOUY5I",
+      authDomain: "proxy-b73b2.firebaseapp.com",
+      databaseURL: "https://proxy-b73b2-default-rtdb.firebaseio.com",
+      projectId: "proxy-b73b2",
+      storageBucket: "proxy-b73b2.firebasestorage.app",
+      messagingSenderId: "205093010784",
+      appId: "1:205093010784:web:3233475c6f0192bfd1b205",
+      measurementId: "G-JL8ZF1CHRX"
+    };
 
-  const form=document.getElementById("create-form");
-  const submitBtn=document.getElementById("submit-btn");
-  const resultBox=document.getElementById("result-box");
-  const templateSelect=document.getElementById("template-select");
+    const templateHtmlCache = new Map();
 
-  function showMessage(message){
-    resultBox.classList.remove("hidden");resultBox.replaceChildren();
-    const p=document.createElement("p");p.className="status-msg";p.textContent=message;resultBox.appendChild(p);
-  }
-
-  try{
-    const config=await getSystemConfig();
-    if(config?.siteName){document.getElementById("brand-name").textContent=config.siteName;document.title=config.siteName+" - Trang chủ"}
-  }catch(error){console.error("Không tải được cấu hình:",error)}
-
-  const preset=new URLSearchParams(location.search).get("template");
-  if(preset&&[...templateSelect.options].some(o=>o.value===preset))templateSelect.value=preset;
-
-  async function generateUniquePlSlug(raw){
-    const custom=raw.trim();let slug=custom?sanitizeSlug(custom):randomCode(14).toLowerCase();
-    if(!slug||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw new Error("Tên đường dẫn không hợp lệ.");
-    for(let i=0;i<15;i++){
-      const snapshot=await get(ref(db,"links/"+slug));
-      if(!snapshot.exists())return slug;
-      slug=custom&&i===0?slug+"-"+randomCode(4).toLowerCase():randomCode(14).toLowerCase();
+    function hexToRgb(hex) {
+      const clean = String(hex || "").replace("#", "");
+      if (clean.length !== 6) return "225, 29, 72";
+      const num = parseInt(clean, 16);
+      if (Number.isNaN(num)) return "225, 29, 72";
+      return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
     }
-    throw new Error("Không thể tạo slug duy nhất. Hãy thử lại.");
-  }
 
-  async function generateUniqueAdSlug(){
-    for(let i=0;i<15;i++){const slug=randomCode(20);const snapshot=await get(ref(db,"admins/"+slug));if(!snapshot.exists())return slug}
-    throw new Error("Không thể tạo mã quản trị.");
-  }
+    function darkenHex(hex, amount = 0.2) {
+      const clean = String(hex || "").replace("#", "");
+      if (clean.length !== 6) return "#be123c";
+      const num = parseInt(clean, 16);
+      if (Number.isNaN(num)) return "#be123c";
+      const r = Math.max(0, Math.round(((num >> 16) & 255) * (1 - amount)));
+      const g = Math.max(0, Math.round(((num >> 8) & 255) * (1 - amount)));
+      const b = Math.max(0, Math.round((num & 255) * (1 - amount)));
+      return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+    }
 
-  async function generateUniqueLinkId(){
-    for(let i=0;i<15;i++){const id="rm_"+randomCode(18);const snapshot=await get(ref(db,"rooms/"+id));if(!snapshot.exists())return id}
-    throw new Error("Không thể tạo mã phòng.");
-  }
+    // Lấy file mẫu từ thư mục mau/{templateId}.html
+    async function loadTemplateFromFolder(templateId) {
+      if (templateHtmlCache.has(templateId)) {
+        return templateHtmlCache.get(templateId);
+      }
+      const tplUrl = new URL(`mau/${encodeURIComponent(templateId)}.html`, window.location.href).href;
+      const res = await fetch(tplUrl, { cache: "no-store" });
+      if (!res.ok) {
+        throw new Error(`Không tìm thấy mẫu mau/${templateId}.html (HTTP ${res.status})`);
+      }
+      const html = await res.text();
+      templateHtmlCache.set(templateId, html);
+      return html;
+    }
 
-  function addResultLink(label,url){
-    const item=document.createElement("div");item.className="result-item";
-    const title=document.createElement("strong");title.textContent=label;
-    const anchor=document.createElement("a");anchor.href=url;anchor.target="_blank";anchor.rel="noopener noreferrer";anchor.textContent=url;
-    const actions=document.createElement("div");actions.className="result-actions";
-    const copy=document.createElement("button");copy.type="button";copy.className="btn-small";copy.textContent="📋 Sao chép";
-    copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(url);copy.textContent="Đã sao chép!"}catch{copy.textContent="Không thể sao chép"}});
-    actions.appendChild(copy);item.append(title,anchor,actions);resultBox.appendChild(item);
-  }
+    function buildAdminPage({ adSlug, plSlug }) {
+      const configJson = JSON.stringify(FIREBASE_CLIENT_CONFIG);
+      const slugJson = JSON.stringify(adSlug);
+      const plPathJson = JSON.stringify(`../pl/${encodeURIComponent(plSlug)}.html`);
 
-  function showSuccess({plUrl,adUrl,linkId,githubMessage}){
-    resultBox.replaceChildren();resultBox.classList.remove("hidden");
-    const heading=document.createElement("h2");heading.textContent="🎉 Tạo liên kết thành công!";
-    const description=document.createElement("p");description.className="muted";description.textContent="Hai liên kết đã được tạo và đồng bộ Firebase.";
-    resultBox.append(heading,description);addResultLink("💗 Link người nhận (PL)",plUrl);addResultLink("🔐 Link quản trị (AD)",adUrl);
-    const room=document.createElement("p");room.className="muted";room.textContent="Mã phòng: "+linkId;
-    const roomCopy=document.createElement("button");roomCopy.type="button";roomCopy.className="btn-small";roomCopy.textContent="Sao chép mã phòng";
-    roomCopy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(linkId);roomCopy.textContent="Đã sao chép!"}catch{roomCopy.textContent="Không thể sao chép"}});
-    resultBox.append(room,roomCopy);const github=document.createElement("p");github.className="muted";github.textContent=githubMessage;resultBox.appendChild(github);
-  }
+      return `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LoveLink Admin</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #fff1f7 0%, #fce7f3 50%, #f5f3ff 100%);
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #292033;
+      min-height: 100vh;
+    }
+    main {
+      max-width: 820px;
+      margin: 18px auto 40px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      padding: 24px;
+      border-radius: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 14px 36px rgba(190, 24, 93, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1, h2 {
+      color: #be185d;
+      margin: 0 0 8px;
+    }
+    .muted, small {
+      color: #7b6c82;
+    }
+    .status {
+      color: #be185d;
+      font-weight: 700;
+      min-height: 22px;
+      margin: 8px 0 0;
+    }
+    .banner-alert {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #fdf2f8;
+      border: 1px solid #f472b6;
+      color: #9d174d;
+      font-weight: 700;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .banner-alert.show {
+      display: block;
+    }
+    .message-box {
+      white-space: pre-wrap;
+      line-height: 1.7;
+      background: #fff7fb;
+      padding: 15px;
+      border-radius: 14px;
+      border: 1px solid #f2dce8;
+      margin: 12px 0;
+    }
+    .pill {
+      display: inline-block;
+      background: #fce7f3;
+      color: #9d174d;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 12px 0 16px;
+    }
+    .toolbar input {
+      flex: 1;
+      min-width: 200px;
+      padding: 11px 14px;
+      border: 1px solid #f2dce8;
+      border-radius: 12px;
+      font: inherit;
+    }
+    .chat-list {
+      display: grid;
+      gap: 10px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .msg-item {
+      padding: 13px 15px;
+      border-radius: 15px;
+      border: 1px solid #f2dce8;
+      max-width: 85%;
+    }
+    .msg-item.from-pl {
+      background: #fff7fb;
+      border-color: #fbcfe8;
+      align-self: start;
+    }
+    .msg-item.from-ad {
+      background: #fdf4ff;
+      border-color: #e9d5ff;
+      align-self: end;
+      margin-left: auto;
+    }
+    .msg-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .msg-item p {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.55;
+    }
+    form {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    textarea {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      border: 1px solid #f2dce8;
+      border-radius: 12px;
+      font: inherit;
+    }
+    button {
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 12px;
+      background: #be185d;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #fce7f3;
+      color: #9d174d;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    @media (max-width: 600px) {
+      form { flex-direction: column; }
+      .card { padding: 18px; }
+      .msg-item { max-width: 95%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card">
+      <div class="top-row">
+        <div>
+          <span class="pill">🔐 KHU VỰC QUẢN TRỊ</span>
+          <h1 style="margin-top:8px">LoveLink Admin 💗</h1>
+          <p class="muted" style="margin:0">Theo dõi phản hồi, tìm kiếm hội thoại và trò chuyện với người nhận.</p>
+        </div>
+        <button type="button" id="copy-pl-btn" class="secondary">📋 Sao chép link PL</button>
+      </div>
+      <p id="status" class="status">Đang tải...</p>
+    </section>
 
-  form.addEventListener("submit",async event=>{
-    event.preventDefault();if(submitBtn.disabled)return;
-    const rawSlug=document.getElementById("pl-slug-input").value;
-    const templateId=templateSelect.value;
-    const title=document.getElementById("title-input").value.trim();
-    const message=document.getElementById("message-input").value.trim();
-    const syncGithub=document.getElementById("sync-github-check").checked;
+    <section class="card">
+      <h2 id="title">Thông tin PL</h2>
+      <p id="message" class="message-box">Đang tải...</p>
+      <span id="choice" class="pill">Chưa phản hồi</span>
+    </section>
 
-    if(!title||!message){showMessage("Vui lòng nhập đầy đủ tiêu đề và lời nhắn.");return}
-    if(title.length>150||message.length>5000){showMessage("Nội dung vượt quá giới hạn cho phép.");return}
+    <section class="card">
+      <h2>💬 Hội thoại hai chiều</h2>
+      <div id="new-msg-banner" class="banner-alert">🔔 Có tin nhắn mới từ người nhận (PL) — Nhấn để xem</div>
+      <div class="toolbar">
+        <input type="search" id="search-input" placeholder="Tìm kiếm tin nhắn theo từ khóa...">
+        <button type="button" id="clear-search-btn" class="secondary">Xóa lọc</button>
+      </div>
+      <div id="replies" class="chat-list">Đang tải...</div>
+      <form id="reply-form">
+        <textarea id="reply-input" rows="3" maxlength="2000" placeholder="Nhập tin nhắn trả lời cho PL..." required></textarea>
+        <button id="send" type="submit">Gửi phản hồi</button>
+      </form>
+    </section>
+  </main>
 
-    submitBtn.disabled=true;submitBtn.textContent="Đang xử lý...";showMessage("Đang tạo liên kết và lưu dữ liệu...");
-    try{
-      const plSlug=await generateUniquePlSlug(rawSlug);
-      const adSlug=await generateUniqueAdSlug();
-      const linkId=await generateUniqueLinkId();
-      const now=Date.now();
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getDatabase, ref, get, onValue, push, set } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
 
-      await update(ref(db),{
-        ["links/"+plSlug]:{linkId,plSlug,templateId,title,message,createdAt:now},
-        ["admins/"+adSlug]:{linkId,plSlug,adSlug,createdAt:now},
-        ["rooms/"+linkId]:{choice:null,choiceText:"Chưa phản hồi",updatedAt:now}
+    const db = getDatabase(initializeApp(${configJson}));
+    const adSlug = ${slugJson};
+    const plRelativePath = ${plPathJson};
+
+    const statusEl = document.getElementById("status");
+    const listEl = document.getElementById("replies");
+    const searchInput = document.getElementById("search-input");
+    const bannerEl = document.getElementById("new-msg-banner");
+
+    let allMessages = [];
+    let knownPlCount = null;
+    let resolvedPlUrl = new URL(plRelativePath, window.location.href).href;
+
+    document.getElementById("copy-pl-btn").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      try {
+        await navigator.clipboard.writeText(resolvedPlUrl);
+        btn.textContent = "✅ Đã sao chép link PL";
+      } catch {
+        btn.textContent = "Không thể sao chép";
+      }
+      setTimeout(() => { btn.textContent = "📋 Sao chép link PL"; }, 1800);
+    });
+
+    function formatTime(ts) {
+      if (!ts) return "";
+      return new Date(ts).toLocaleString("vi-VN");
+    }
+
+    function renderMessages() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = q
+        ? allMessages.filter((m) => String(m.text || "").toLowerCase().includes(q))
+        : allMessages;
+
+      listEl.replaceChildren();
+      if (!filtered.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = q ? "Không tìm thấy tin nhắn phù hợp." : "Chưa có tin nhắn nào.";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      for (const item of filtered) {
+        const isAd = item.from === "ad";
+        const box = document.createElement("article");
+        box.className = "msg-item " + (isAd ? "from-ad" : "from-pl");
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+
+        const who = document.createElement("strong");
+        who.textContent = isAd ? "Quản trị viên (AD)" : "Người nhận (PL)";
+
+        const time = document.createElement("small");
+        time.textContent = formatTime(item.createdAt);
+
+        const body = document.createElement("p");
+        body.textContent = String(item.text || "");
+
+        meta.append(who, time);
+        box.append(meta, body);
+        listEl.appendChild(box);
+      }
+
+      if (!q) {
+        listEl.scrollTop = listEl.scrollHeight;
+      }
+    }
+
+    searchInput.addEventListener("input", renderMessages);
+    document.getElementById("clear-search-btn").addEventListener("click", () => {
+      searchInput.value = "";
+      renderMessages();
+    });
+    bannerEl.addEventListener("click", () => {
+      bannerEl.classList.remove("show");
+      searchInput.value = "";
+      renderMessages();
+      listEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    try {
+      const adminSnap = await get(ref(db, "admins/" + adSlug));
+      if (!adminSnap.exists()) throw new Error("Không tìm thấy mã AD.");
+      const admin = adminSnap.val();
+      if (admin.plSlug) {
+        resolvedPlUrl = new URL("../pl/" + encodeURIComponent(admin.plSlug) + ".html", window.location.href).href;
+      }
+
+      const linkSnap = await get(ref(db, "links/" + admin.plSlug));
+      if (!linkSnap.exists()) throw new Error("Không tìm thấy liên kết PL.");
+      const link = linkSnap.val();
+
+      document.getElementById("title").textContent = link.title || "Không có tiêu đề";
+      document.getElementById("message").textContent = link.message || "";
+
+      const roomRef = ref(db, "rooms/" + admin.linkId);
+      onValue(
+        roomRef,
+        (snap) => {
+          const room = snap.val() || {};
+          const updatedText = room.updatedAt ? " (" + formatTime(room.updatedAt) + ")" : "";
+          document.getElementById("choice").textContent = "Phản hồi: " + (room.choiceText || "Chưa phản hồi") + updatedText;
+
+          allMessages = Object.values(room.replies || {}).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          const plCount = allMessages.filter((m) => m.from !== "ad").length;
+          if (knownPlCount !== null && plCount > knownPlCount) {
+            bannerEl.classList.add("show");
+          }
+          knownPlCount = plCount;
+
+          renderMessages();
+          statusEl.textContent = "🟢 Đã kết nối Firebase · Đồng bộ trực tiếp";
+        },
+        (err) => {
+          statusEl.textContent = "Lỗi Firebase: " + err.message;
+        }
+      );
+
+      document.getElementById("reply-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("reply-input");
+        const btn = document.getElementById("send");
+        const text = input.value.trim();
+        if (!text) return;
+
+        btn.disabled = true;
+        try {
+          await set(push(ref(db, "rooms/" + admin.linkId + "/replies")), {
+            from: "ad",
+            text,
+            createdAt: Date.now()
+          });
+          input.value = "";
+          statusEl.textContent = "Đã gửi phản hồi.";
+        } catch (err) {
+          statusEl.textContent = "Gửi thất bại: " + err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    } catch (err) {
+      statusEl.textContent = "❌ " + err.message;
+      listEl.textContent = "Không thể tải dữ liệu.";
+    }
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function buildRuntimeScript({ linkId, accent, dark, focusRing, isConfession }) {
+      const configJson = JSON.stringify(FIREBASE_CLIENT_CONFIG);
+      const safeId = escapeHtml(linkId);
+
+      const confessionJs = isConfession
+        ? `
+      async function sendChoice(choice, choiceText) {
+        const buttons = [document.getElementById("btn-yes"), document.getElementById("btn-no")];
+        buttons.forEach((b) => { if (b) b.disabled = true; });
+        try {
+          await update(ref(db, "rooms/" + ROOM_ID), {
+            choice,
+            choiceText,
+            updatedAt: Date.now()
+          });
+          statusEl.textContent = "Đã gửi lựa chọn: " + choiceText;
+        } catch (error) {
+          console.error(error);
+          statusEl.textContent = "Không thể gửi phản hồi lúc này.";
+        } finally {
+          buttons.forEach((b) => { if (b) b.disabled = false; });
+        }
+      }
+      document.getElementById("btn-yes")?.addEventListener("click", () => sendChoice("accepted", "Đồng ý"));
+      document.getElementById("btn-no")?.addEventListener("click", () => sendChoice("declined", "Từ chối"));`
+        : "";
+
+      return `
+  <style id="lovelink-runtime-style">
+    .ll-chat-box {
+      display: grid;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      text-align: left;
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+    .ll-bubble {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      max-width: 88%;
+    }
+    .ll-bubble.pl { background: ${focusRing}; margin-left: auto; }
+    .ll-bubble.ad { background: #fff; border: 1px solid #f1e4ec; }
+    .ll-bubble p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .ll-bubble small { display: block; margin-top: 4px; font-size: 11px; color: #7b6c82; }
+    .ll-reply-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .ll-reply-form input {
+      min-width: 0;
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid #e5d5e0;
+      border-radius: 12px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.94);
+    }
+    .ll-reply-form input:focus {
+      border-color: ${accent};
+      box-shadow: 0 0 0 3px ${focusRing};
+    }
+    .ll-btn-send {
+      border: 0;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #1f2033;
+      color: #fff;
+    }
+    .ll-status {
+      margin: 14px 0 0;
+      color: ${dark};
+      font-weight: 650;
+      min-height: 22px;
+      font-size: 13.5px;
+      text-align: center;
+    }
+    @media (max-width: 440px) {
+      .ll-reply-form { flex-direction: column; }
+    }
+  </style>
+  <script type="module" id="lovelink-runtime-script">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getDatabase, ref, update, push, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    const ROOM_ID = "${safeId}";
+    const app = initializeApp(${configJson});
+    const db = getDatabase(app);
+    const statusEl = document.getElementById("status");
+    const chatEl = document.getElementById("chat-history");
+${confessionJs}
+
+    if (chatEl) {
+      onValue(ref(db, "rooms/" + ROOM_ID + "/replies"), (snap) => {
+        const rows = Object.values(snap.val() || {}).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        chatEl.replaceChildren();
+        if (!rows.length) {
+          const empty = document.createElement("small");
+          empty.textContent = "Chưa có tin nhắn nào.";
+          chatEl.appendChild(empty);
+          return;
+        }
+        for (const m of rows) {
+          const b = document.createElement("div");
+          b.className = "ll-bubble " + (m.from === "ad" ? "ad" : "pl");
+          const p = document.createElement("p");
+          p.textContent = String(m.text || "");
+          const t = document.createElement("small");
+          t.textContent = (m.from === "ad" ? "AD · " : "Bạn · ") + (m.createdAt ? new Date(m.createdAt).toLocaleString("vi-VN") : "");
+          b.append(p, t);
+          chatEl.appendChild(b);
+        }
+        chatEl.scrollTop = chatEl.scrollHeight;
+      });
+    }
+
+    document.getElementById("reply-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("reply-input");
+      const message = input?.value.trim() || "";
+      const button = e.currentTarget.querySelector("button");
+      if (!message) return;
+
+      if (button) button.disabled = true;
+      try {
+        await set(push(ref(db, "rooms/" + ROOM_ID + "/replies")), {
+          from: "pl",
+          text: message,
+          createdAt: Date.now()
+        });
+        input.value = "";
+        if (statusEl) statusEl.textContent = "Đã gửi lời nhắn thành công!";
+      } catch (error) {
+        console.error(error);
+        if (statusEl) statusEl.textContent = "Không thể gửi lời nhắn.";
+      } finally {
+        if (button) button.disabled = false;
+      }
+    });
+  <\/script>`;
+    }
+
+    // Dựng trang PL từ file mẫu trong thư mục mau/{templateId}.html
+    async function buildStyledPage({ title, message, linkId, templateId, accentColor }) {
+      const baseTheme = THEMES[templateId] || THEMES["to-tinh"];
+      const info = getTemplateById(templateId) || { name: baseTheme.label };
+      const accent = /^#[0-9a-fA-F]{6}$/.test(accentColor || "") ? accentColor : baseTheme.accent;
+      const dark = accent === baseTheme.accent ? baseTheme.dark : darkenHex(accent, 0.22);
+      const focusRing = `rgba(${hexToRgb(accent)}, 0.18)`;
+
+      const rawTemplateHtml = await loadTemplateFromFolder(templateId);
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(rawTemplateHtml, "text/html");
+
+      doc.title = title;
+
+      // Sửa đường dẫn tương đối css/ hoặc assets/ để hoạt động từ thư mục con pl/
+      doc.querySelectorAll("link[href], script[src], img[src]").forEach((el) => {
+        const attr = el.hasAttribute("href") ? "href" : "src";
+        const val = el.getAttribute(attr);
+        if (val && !/^(https?:|data:|blob:|\/|\.\.\/|#)/i.test(val)) {
+          el.setAttribute(attr, "../" + val);
+        }
       });
 
-      const origin=location.origin;
-      const plUrl=origin+"/pl/"+encodeURIComponent(plSlug);
-      const adUrl=origin+"/ad/"+encodeURIComponent(adSlug);
-      let githubMessage="Đã lưu Firebase.";
+      const badgeEl = doc.querySelector("[data-tpl-badge], .badge");
+      if (badgeEl) badgeEl.textContent = `${baseTheme.icon} ${info.name || baseTheme.label}`;
 
-      if(syncGithub){
-        try{
-          const plHtml=buildStyledPage({title,message,linkId,templateId});
-          const adHtml=buildAdminPage({adSlug});
-          await createOrUpdateGithubFile({filePath:"pl/"+plSlug+".html",content:plHtml,message:"Create styled pl/"+plSlug+".html"});
-          await createOrUpdateGithubFile({filePath:"ad/"+adSlug+".html",content:adHtml,message:"Create admin ad/"+adSlug+".html"});
-          githubMessage="✅ Đã tạo đủ file PL và AD trên GitHub: pl/"+plSlug+".html và ad/"+adSlug+".html";
-        }catch(error){console.error("GitHub error:",error);githubMessage="⚠️ Firebase đã lưu thành công nhưng GitHub chưa đồng bộ: "+(error.message||"Lỗi không xác định")}
+      const titleEl = doc.querySelector("[data-tpl-title], h1");
+      if (titleEl) titleEl.textContent = title;
+
+      const msgEl = doc.querySelector("[data-tpl-message], .msg, .message");
+      if (msgEl) msgEl.textContent = message;
+
+      const hostEl = doc.querySelector("[data-tpl-interactive], main") || doc.body;
+      const interactiveWrap = doc.createElement("div");
+      interactiveWrap.setAttribute("data-lovelink-interactive", "true");
+
+      if (baseTheme.isConfession) {
+        interactiveWrap.insertAdjacentHTML(
+          "beforeend",
+          `<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0">
+             <button type="button" id="btn-yes" style="border:0;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer;background:${accent};color:#fff">Đồng ý 💗</button>
+             <button type="button" id="btn-no" style="border:0;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer;background:#e5e7eb;color:#1f2937">Từ chối</button>
+           </div>`
+        );
       }
-      showSuccess({plUrl,adUrl,linkId,githubMessage});
-    }catch(error){console.error(error);showMessage("Lỗi: "+(error.message||"Không thể xử lý yêu cầu."))}
-    finally{submitBtn.disabled=false;submitBtn.textContent="💌 Tạo liên kết PL & AD"}
-  });
-</script>
+
+      interactiveWrap.insertAdjacentHTML(
+        "beforeend",
+        `<div id="chat-history" class="ll-chat-box"></div>
+         <form id="reply-form" class="ll-reply-form">
+           <input id="reply-input" maxlength="2000" placeholder="Gửi lời nhắn cho AD..." required>
+           <button class="ll-btn-send" type="submit">Gửi</button>
+         </form>
+         <p id="status" class="ll-status" aria-live="polite"></p>`
+      );
+
+      hostEl.appendChild(interactiveWrap);
+
+      const runtimeSnippet = buildRuntimeScript({
+        linkId,
+        accent,
+        dark,
+        focusRing,
+        isConfession: baseTheme.isConfession
+      });
+
+      const serialized = "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+      return serialized.replace("</body>", `${runtimeSnippet}\n</body>`);
+    }
+
+    const form = document.getElementById("create-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resultBox = document.getElementById("result-box");
+    const templateSelect = document.getElementById("template-select");
+    const templateCardsContainer = document.getElementById("template-cards");
+    const titleInput = document.getElementById("title-input");
+    const messageInput = document.getElementById("message-input");
+    const accentColorInput = document.getElementById("accent-color-input");
+
+    function renderTemplateCards(selectedId) {
+      templateCardsContainer.replaceChildren();
+      for (const [id, theme] of Object.entries(THEMES)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tpl-card" + (id === selectedId ? " active" : "");
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", String(id === selectedId));
+
+        const swatch = document.createElement("div");
+        swatch.className = "tpl-swatch";
+        swatch.style.background = theme.bg;
+        swatch.textContent = theme.icon;
+
+        const name = document.createElement("div");
+        name.className = "tpl-name";
+        name.textContent = theme.label;
+
+        const desc = document.createElement("div");
+        desc.className = "tpl-desc";
+        desc.textContent = theme.desc;
+
+        btn.append(swatch, name, desc);
+        btn.addEventListener("click", () => {
+          templateSelect.value = id;
+          accentColorInput.value = theme.accent;
+          syncColorPresets(theme.accent);
+          renderTemplateCards(id);
+          updatePreview();
+        });
+        templateCardsContainer.appendChild(btn);
+      }
+    }
+
+    function syncColorPresets(color) {
+      document.querySelectorAll(".color-preset").forEach((el) => {
+        el.classList.toggle("active", el.dataset.color?.toLowerCase() === String(color).toLowerCase());
+      });
+    }
+
+    function updatePreview() {
+      const tplId = templateSelect.value;
+      const theme = THEMES[tplId] || THEMES["to-tinh"];
+      const accent = /^#[0-9a-fA-F]{6}$/.test(accentColorInput.value) ? accentColorInput.value : theme.accent;
+      const dark = accent === theme.accent ? theme.dark : darkenHex(accent, 0.22);
+
+      document.getElementById("preview-stage").style.background = theme.bg;
+      const badge = document.getElementById("preview-badge");
+      badge.style.background = accent;
+      badge.textContent = `${theme.icon} ${theme.label}`;
+
+      const pTitle = document.getElementById("preview-title");
+      pTitle.style.color = dark;
+      pTitle.textContent = titleInput.value.trim() || "Gửi cậu một điều nhỏ xinh...";
+
+      const pMsg = document.getElementById("preview-message");
+      pMsg.textContent = messageInput.value.trim() || "Lời nhắn của bạn sẽ hiển thị tại đây với khung kính mờ dịu nhẹ.";
+
+      const pYes = document.getElementById("preview-yes");
+      if (pYes) pYes.style.background = accent;
+      document.getElementById("preview-actions").style.display = theme.isConfession ? "flex" : "none";
+    }
+
+    document.querySelectorAll(".color-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        accentColorInput.value = btn.dataset.color;
+        syncColorPresets(btn.dataset.color);
+        updatePreview();
+      });
+    });
+
+    accentColorInput.addEventListener("input", () => {
+      syncColorPresets(accentColorInput.value);
+      updatePreview();
+    });
+
+    titleInput.addEventListener("input", updatePreview);
+    messageInput.addEventListener("input", updatePreview);
+
+    function showMessage(message) {
+      resultBox.classList.remove("hidden");
+      resultBox.replaceChildren();
+      const p = document.createElement("p");
+      p.className = "status-msg";
+      p.textContent = message;
+      resultBox.appendChild(p);
+    }
+
+    try {
+      const config = await getSystemConfig();
+      if (config?.siteName) {
+        document.getElementById("brand-name").textContent = config.siteName;
+        document.title = config.siteName + " - Trang chủ";
+      }
+    } catch (error) {
+      console.error("Không tải được cấu hình:", error);
+    }
+
+    const preset = new URLSearchParams(location.search).get("template");
+    if (preset && THEMES[preset]) {
+      templateSelect.value = preset;
+      accentColorInput.value = THEMES[preset].accent;
+    }
+
+    renderTemplateCards(templateSelect.value);
+    syncColorPresets(accentColorInput.value);
+    updatePreview();
+
+    async function generateUniquePlSlug(raw) {
+      const custom = raw.trim();
+      let slug = custom ? sanitizeSlug(custom) : randomCode(14).toLowerCase();
+      if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+        throw new Error("Tên đường dẫn không hợp lệ.");
+      }
+      for (let i = 0; i < 15; i++) {
+        const snapshot = await get(ref(db, "links/" + slug));
+        if (!snapshot.exists()) return slug;
+        slug = custom && i === 0 ? slug + "-" + randomCode(4).toLowerCase() : randomCode(14).toLowerCase();
+      }
+      throw new Error("Không thể tạo slug duy nhất. Hãy thử lại.");
+    }
+
+    async function generateUniqueAdSlug() {
+      for (let i = 0; i < 15; i++) {
+        const slug = randomCode(20);
+        const snapshot = await get(ref(db, "admins/" + slug));
+        if (!snapshot.exists()) return slug;
+      }
+      throw new Error("Không thể tạo mã quản trị.");
+    }
+
+    async function generateUniqueLinkId() {
+      for (let i = 0; i < 15; i++) {
+        const id = "rm_" + randomCode(18);
+        const snapshot = await get(ref(db, "rooms/" + id));
+        if (!snapshot.exists()) return id;
+      }
+      throw new Error("Không thể tạo mã phòng.");
+    }
+
+    function addResultLink(label, url) {
+      const item = document.createElement("div");
+      item.className = "result-item";
+
+      const title = document.createElement("strong");
+      title.textContent = label;
+
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
+      anchor.textContent = url;
+
+      const actions = document.createElement("div");
+      actions.className = "result-actions";
+
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "btn-small";
+      copy.textContent = "📋 Sao chép liên kết";
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(url);
+          copy.textContent = "✅ Đã sao chép!";
+        } catch {
+          copy.textContent = "Không thể sao chép";
+        }
+        setTimeout(() => { copy.textContent = "📋 Sao chép liên kết"; }, 1800);
+      });
+
+      actions.appendChild(copy);
+      item.append(title, anchor, actions);
+      resultBox.appendChild(item);
+    }
+
+    function showSuccess({ plUrl, adUrl, linkId, statusLines }) {
+      resultBox.replaceChildren();
+      resultBox.classList.remove("hidden");
+
+      const heading = document.createElement("h2");
+      heading.textContent = "🎉 Đã tạo liên kết PL & AD";
+
+      addResultLink("💗 Link người nhận (PL)", plUrl);
+      addResultLink("🔐 Link quản trị (AD)", adUrl);
+
+      const roomWrap = document.createElement("div");
+      roomWrap.className = "result-item";
+      const roomText = document.createElement("div");
+      roomText.className = "muted";
+      roomText.textContent = "Mã phòng đồng bộ: " + linkId;
+
+      const roomCopy = document.createElement("button");
+      roomCopy.type = "button";
+      roomCopy.className = "btn-small";
+      roomCopy.style.marginTop = "8px";
+      roomCopy.textContent = "Sao chép mã phòng";
+      roomCopy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(linkId);
+          roomCopy.textContent = "✅ Đã sao chép!";
+        } catch {
+          roomCopy.textContent = "Không thể sao chép";
+        }
+        setTimeout(() => { roomCopy.textContent = "Sao chép mã phòng"; }, 1800);
+      });
+      roomWrap.append(roomText, roomCopy);
+
+      const statusList = document.createElement("div");
+      statusList.className = "status-list";
+      for (const line of statusLines) {
+        const p = document.createElement("p");
+        p.className = "status-msg";
+        p.textContent = line;
+        statusList.appendChild(p);
+      }
+
+      resultBox.prepend(heading);
+      resultBox.append(roomWrap, statusList);
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (submitBtn.disabled) return;
+
+      const rawSlug = document.getElementById("pl-slug-input").value;
+      const templateId = templateSelect.value;
+      const accentColor = accentColorInput.value;
+      const title = titleInput.value.trim();
+      const message = messageInput.value.trim();
+      const syncGithub = document.getElementById("sync-github-check").checked;
+
+      if (!title || !message) {
+        showMessage("Vui lòng nhập đầy đủ tiêu đề và lời nhắn.");
+        return;
+      }
+      if (title.length > 150 || message.length > 5000) {
+        showMessage("Nội dung vượt quá giới hạn cho phép.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Đang xử lý...";
+      showMessage("Đang tạo liên kết và lưu dữ liệu...");
+
+      try {
+        const plSlug = await generateUniquePlSlug(rawSlug);
+        const adSlug = await generateUniqueAdSlug();
+        const linkId = await generateUniqueLinkId();
+        const now = Date.now();
+
+        await update(ref(db), {
+          ["links/" + plSlug]: { linkId, plSlug, adSlug, templateId, accentColor, title, message, createdAt: now },
+          ["admins/" + adSlug]: { linkId, plSlug, adSlug, createdAt: now },
+          ["rooms/" + linkId]: { choice: null, choiceText: "Chưa phản hồi", updatedAt: now }
+        });
+
+        const baseDir = new URL(".", window.location.href).href.replace(/\/$/, "");
+        const plUrl = `${baseDir}/pl/${encodeURIComponent(plSlug)}.html`;
+        const adUrl = `${baseDir}/ad/${encodeURIComponent(adSlug)}.html`;
+        const statusLines = ["✅ Firebase: Đã lưu links, admins và rooms."];
+
+        if (syncGithub) {
+          const plHtml = await buildStyledPage({ title, message, linkId, templateId, accentColor });
+          const adHtml = buildAdminPage({ adSlug, plSlug });
+
+          const [plRes, adRes] = await Promise.allSettled([
+            createOrUpdateGithubFile({
+              filePath: `pl/${plSlug}.html`,
+              content: plHtml,
+              message: `Create styled pl/${plSlug}.html`
+            }),
+            createOrUpdateGithubFile({
+              filePath: `ad/${adSlug}.html`,
+              content: adHtml,
+              message: `Create admin ad/${adSlug}.html`
+            })
+          ]);
+
+          if (plRes.status === "fulfilled") {
+            statusLines.push(`✅ GitHub PL: Đã tạo pl/${plSlug}.html từ mau/${templateId}.html`);
+          } else {
+            console.error("GitHub PL error:", plRes.reason);
+            statusLines.push(`❌ GitHub PL lỗi: ${plRes.reason?.message || "Không thể tạo file PL"}`);
+          }
+
+          if (adRes.status === "fulfilled") {
+            statusLines.push(`✅ GitHub AD: Đã tạo ad/${adSlug}.html`);
+          } else {
+            console.error("GitHub AD error:", adRes.reason);
+            statusLines.push(`❌ GitHub AD lỗi: ${adRes.reason?.message || "Không thể tạo file AD"}`);
+          }
+        } else {
+          statusLines.push("ℹ️ GitHub: Đã bỏ qua đồng bộ file tĩnh.");
+        }
+
+        showSuccess({ plUrl, adUrl, linkId, statusLines });
+      } catch (error) {
+        console.error(error);
+        showMessage("Lỗi: " + (error.message || "Không thể xử lý yêu cầu."));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "💌 Tạo liên kết PL & AD";
+      }
+    });
+  </script>
 </body>
 </html>

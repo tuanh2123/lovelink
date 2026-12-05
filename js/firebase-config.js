@@ -8,10 +8,10 @@ import { getDatabase } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-
 
 const firebaseConfig = {
   apiKey: "AIzaSyAHFlSyZKhlDZtMJqEAOC1LZ5GzUpOUY5I",
-  authDomain: "proxy-b73b2.firebaseapp.com",
-  databaseURL: "https://proxy-b73b2-default-rtdb.firebaseio.com",
-  projectId: "proxy-b73b2",
-  storageBucket: "proxy-b73b2.firebasestorage.app",
+  authDomain: "ilovelink-2b8e0.firebaseapp.com",
+  databaseURL: "https://ilovelink-2b8e0-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ilovelink-2b8e0",
+  storageBucket: "ilovelink-2b8e0.firebasestorage.app",
   messagingSenderId: "205093010784",
   appId: "1:205093010784:web:3233475c6f0192bfd1b205",
   measurementId: "G-JL8ZF1CHRX"
